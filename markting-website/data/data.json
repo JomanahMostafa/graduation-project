@@ -1,0 +1,193 @@
+{
+  "hero": {
+    "badge": "NEW RELEASE",
+    "title": "The All-in-One Platform to",
+    "titleHighlight": "Grow Your Hotel Business",
+    "subtitle": "Streamline operations, maximize revenue, and deliver unforgettable guest experiences with a cloud-native PMS built for modern hospitality teams.",
+    "primaryCta": "Request a Demo",
+    "secondaryCta": "Learn More",
+    "trustedBy": "Trusted by leading hotel brands globally"
+  },
+  "partnerLogos": [
+    { "name": "Azure", "abbr": "AZ" },
+    { "name": "Cloudflare", "abbr": "CF" },
+    { "name": "Vercel", "abbr": "Vc" },
+    { "name": "Stripe", "abbr": "S" },
+    { "name": "Linear", "abbr": "L" }
+  ],
+  "heroHighlights": [
+    {
+      "id": "h1",
+      "label": "Faster check-in",
+      "value": "40%",
+      "iconName": "zap",
+      "tint": "blue"
+    },
+    {
+      "id": "h2",
+      "label": "RevPAR uplift",
+      "value": "+15%",
+      "iconName": "trending",
+      "tint": "purple"
+    },
+    {
+      "id": "h3",
+      "label": "Support SLA",
+      "value": "24/7",
+      "iconName": "headset",
+      "tint": "green"
+    }
+  ],
+  "featuresIntro": {
+    "title": "Why Choose Lumiere PMS?",
+    "subtitle": "Everything your property needs to operate smarter—from the front desk to distribution and guest-facing touchpoints."
+  },
+  "features": [
+    {
+      "id": "f1",
+      "title": "Cloud-native",
+      "description": "Always-on access, automatic updates, and enterprise-grade security without on-premise headaches.",
+      "iconName": "cloud"
+    },
+    {
+      "id": "f2",
+      "title": "24/7 Global Support",
+      "description": "Dedicated hospitality specialists and proactive monitoring so your team never misses a beat.",
+      "iconName": "support"
+    },
+    {
+      "id": "f3",
+      "title": "Scalable Architecture",
+      "description": "From boutique inns to multi-property groups—scale rooms, users, and integrations effortlessly.",
+      "iconName": "layers"
+    },
+    {
+      "id": "f4",
+      "title": "Real-time Analytics",
+      "description": "Live occupancy, ADR, and channel performance in dashboards your leadership team will actually use.",
+      "iconName": "chart"
+    },
+    {
+      "id": "f5",
+      "title": "Deep Integrations",
+      "description": "Connect POS, accounting, keyless entry, and 500+ travel partners through a unified API layer.",
+      "iconName": "plug"
+    },
+    {
+      "id": "f6",
+      "title": "Mobile-first Staff Tools",
+      "description": "Housekeeping, maintenance, and front office workflows optimized for tablets and phones.",
+      "iconName": "mobile"
+    }
+  ],
+  "featureSections": [
+    {
+      "id": "fs1",
+      "category": "SMART OPERATIONS",
+      "title": "Operations & PMS",
+      "subtitle": "Command center for your property",
+      "description": "Unify reservations, housekeeping, billing, and reporting in one intuitive workspace. Give every team real-time visibility so nothing falls through the cracks.",
+      "imagePath": "/images/operations-pms.png",
+      "isReversed": false
+    },
+    {
+      "id": "fs2",
+      "category": "DISTRIBUTION",
+      "title": "Distribution & Channel Manager",
+      "subtitle": "Sell everywhere, manage once",
+      "description": "Sync rates and inventory across OTAs and direct channels in seconds. Reduce overbookings, eliminate spreadsheet chaos, and protect rate parity automatically.",
+      "imagePath": "/images/distribution-channel-manager.png",
+      "isReversed": true
+    },
+    {
+      "id": "fs3",
+      "category": "GUEST EXPERIENCE",
+      "title": "Guest Experience",
+      "subtitle": "Moments that earn five-star reviews",
+      "description": "Digital check-in, messaging, upsells, and personalized itineraries—delivered through a polished guest portal that feels like your brand, not a generic template.",
+      "imagePath": "/images/guest-experience.png",
+      "isReversed": false
+    }
+  ],
+  "stats": [
+    {
+      "id": "s1",
+      "value": "10M+",
+      "label": "Total Bookings",
+      "accent": "emerald"
+    },
+    {
+      "id": "s2",
+      "value": "+15%",
+      "label": "Avg. Revenue Increase",
+      "accent": "sky"
+    },
+    {
+      "id": "s3",
+      "value": "5k+",
+      "label": "Hotels Worldwide",
+      "accent": "emerald"
+    },
+    {
+      "id": "s4",
+      "value": "99.9%",
+      "label": "Platform Uptime",
+      "accent": "sky"
+    }
+  ],
+  "cta": {
+    "title": "Ready to Transform Your Property?",
+    "subtitle": "Join thousands of hoteliers who run smarter operations, happier teams, and more profitable portfolios with Lumiere PMS.",
+    "primaryCta": "Request a Demo",
+    "secondaryCta": "Contact Sales"
+  },
+  "footer": {
+    "tagline": "The modern operating system for ambitious hospitality brands.",
+    "columns": [
+      {
+        "heading": "Product",
+        "links": [
+          { "label": "Overview", "href": "#" },
+          { "label": "PMS", "href": "#" },
+          { "label": "Channel Manager", "href": "#" },
+          { "label": "Guest Portal", "href": "#" },
+          { "label": "Integrations", "href": "#" }
+        ]
+      },
+      {
+        "heading": "Company",
+        "links": [
+          { "label": "About", "href": "#" },
+          { "label": "Careers", "href": "#" },
+          { "label": "Press", "href": "#" },
+          { "label": "Partners", "href": "#" }
+        ]
+      },
+      {
+        "heading": "Resources",
+        "links": [
+          { "label": "Blog", "href": "#" },
+          { "label": "Help Center", "href": "#" },
+          { "label": "API Docs", "href": "#" },
+          { "label": "Status", "href": "#" }
+        ]
+      }
+    ],
+    "legal": [
+      { "label": "Privacy", "href": "#" },
+      { "label": "Terms", "href": "#" },
+      { "label": "Security", "href": "#" }
+    ],
+    "copyright": "© 2026 Lumiere PMS. All rights reserved."
+  },
+  "navbar": {
+    "links": [
+      { "label": "Platform", "href": "#platform" },
+      { "label": "Solutions", "href": "#solutions" },
+      { "label": "Customers", "href": "#customers" },
+      { "label": "Pricing", "href": "#pricing" }
+    ],
+    "demoLabel": "Request a Demo",
+    "loginLabel": "Log In"
+  }
+}

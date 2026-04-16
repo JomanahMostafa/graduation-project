@@ -1,0 +1,488 @@
+from django.shortcuts import render
+from rest_framework import viewsets, status, permissions
+from rest_framework.decorators import action, permission_classes
+from rest_framework.response import Response
+from django.utils import timezone
+from django.db.models import Sum, Count, Q, F
+from django.db.models.functions import TruncDay, TruncMonth, TruncYear
+from datetime import datetime, timedelta
+from decimal import Decimal
+from bookings.models import Booking
+from services.models import BookingService, ServiceItem
+from invoices.models import Invoice, BookingInvoiceItem
+from rooms.models import Room
+
+
+class RevenueAnalyticsViewSet(viewsets.ViewSet):
+    """ViewSet for revenue analytics and reporting"""
+    # Keep analytics readable by authenticated users by default
+    permission_classes = [permissions.IsAuthenticated]
+    
+    @action(detail=False, methods=['get'])
+    def overview(self, request):
+        """Get overall revenue overview"""
+        # Get total revenue from all sources
+        total_bookings_revenue = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out']
+        ).aggregate(
+            total=Sum('total_price')
+        )['total'] or Decimal('0.00')
+        
+        # Total from booking services
+        total_services_revenue = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed']
+        ).aggregate(
+            total=Sum('total_price')
+        )['total'] or Decimal('0.00')
+        
+        # Total from invoice items
+        total_invoice_items_revenue = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out']
+        ).aggregate(
+            total=Sum('total_price')
+        )['total'] or Decimal('0.00')
+        
+        # Total from legacy service items
+        total_legacy_services_revenue = ServiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed']
+        ).aggregate(
+            total=Sum('total_price')
+        )['total'] or Decimal('0.00')
+        
+        # Calculate total revenue
+        total_revenue = (
+            total_bookings_revenue + 
+            total_services_revenue + 
+            total_invoice_items_revenue +
+            total_legacy_services_revenue
+        )
+        
+        # Get current month revenue
+        current_month_start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        current_month_bookings = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out'],
+            created_at__gte=current_month_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        current_month_services = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed'],
+            added_at__gte=current_month_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        current_month_items = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            added_at__gte=current_month_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        current_month_legacy = ServiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed'],
+            created_at__gte=current_month_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        current_month_revenue = (
+            current_month_bookings + 
+            current_month_services + 
+            current_month_items +
+            current_month_legacy
+        )
+        
+        # Get today's revenue
+        today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        today_bookings = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out'],
+            created_at__gte=today_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        today_services = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed'],
+            added_at__gte=today_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        today_items = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            added_at__gte=today_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        today_legacy = ServiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed'],
+            created_at__gte=today_start
+        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        
+        today_revenue = (
+            today_bookings + 
+            today_services + 
+            today_items +
+            today_legacy
+        )
+        
+        # Get statistics
+        total_bookings = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out']
+        ).count()
+        
+        avg_booking_value = total_bookings_revenue / total_bookings if total_bookings > 0 else Decimal('0.00')
+        
+        return Response({
+            'total_revenue': float(total_revenue),
+            'current_month_revenue': float(current_month_revenue),
+            'today_revenue': float(today_revenue),
+            'total_bookings': total_bookings,
+            'average_booking_value': float(avg_booking_value),
+            'revenue_breakdown': {
+                'room_revenue': float(total_bookings_revenue),
+                'services_revenue': float(total_services_revenue + total_legacy_services_revenue),
+                'items_revenue': float(total_invoice_items_revenue)
+            }
+        })
+    
+    @action(detail=False, methods=['get'])
+    def daily_revenue(self, request):
+        """Get daily revenue breakdown"""
+        days = int(request.query_params.get('days', 30))
+        start_date = timezone.now() - timedelta(days=days)
+        
+        # Daily booking revenue
+        daily_bookings = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out'],
+            created_at__gte=start_date
+        ).annotate(
+            day=TruncDay('created_at')
+        ).values('day').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('day')
+        
+        # Daily services revenue
+        daily_services = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed'],
+            added_at__gte=start_date
+        ).annotate(
+            day=TruncDay('added_at')
+        ).values('day').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('day')
+        
+        # Daily invoice items revenue
+        daily_items = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            added_at__gte=start_date
+        ).annotate(
+            day=TruncDay('added_at')
+        ).values('day').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('day')
+        
+        # Combine all daily revenue data
+        daily_revenue = {}
+        
+        # Process bookings
+        for item in daily_bookings:
+            day_str = item['day'].strftime('%Y-%m-%d')
+            if day_str not in daily_revenue:
+                daily_revenue[day_str] = {
+                    'date': day_str,
+                    'total_revenue': 0,
+                    'room_revenue': 0,
+                    'services_revenue': 0,
+                    'items_revenue': 0,
+                    'total_transactions': 0
+                }
+            daily_revenue[day_str]['room_revenue'] = float(item['revenue'] or 0)
+            daily_revenue[day_str]['total_transactions'] += item['count']
+        
+        # Process services
+        for item in daily_services:
+            day_str = item['day'].strftime('%Y-%m-%d')
+            if day_str not in daily_revenue:
+                daily_revenue[day_str] = {
+                    'date': day_str,
+                    'total_revenue': 0,
+                    'room_revenue': 0,
+                    'services_revenue': 0,
+                    'items_revenue': 0,
+                    'total_transactions': 0
+                }
+            daily_revenue[day_str]['services_revenue'] += float(item['revenue'] or 0)
+            daily_revenue[day_str]['total_transactions'] += item['count']
+        
+        # Process invoice items
+        for item in daily_items:
+            day_str = item['day'].strftime('%Y-%m-%d')
+            if day_str not in daily_revenue:
+                daily_revenue[day_str] = {
+                    'date': day_str,
+                    'total_revenue': 0,
+                    'room_revenue': 0,
+                    'services_revenue': 0,
+                    'items_revenue': 0,
+                    'total_transactions': 0
+                }
+            daily_revenue[day_str]['items_revenue'] += float(item['revenue'] or 0)
+            daily_revenue[day_str]['total_transactions'] += item['count']
+        
+        # Calculate total revenue for each day
+        for day_data in daily_revenue.values():
+            day_data['total_revenue'] = (
+                day_data['room_revenue'] + 
+                day_data['services_revenue'] + 
+                day_data['items_revenue']
+            )
+        
+        # Sort by date
+        sorted_revenue = sorted(daily_revenue.values(), key=lambda x: x['date'])
+        
+        return Response({
+            'daily_revenue': sorted_revenue,
+            'period_days': days,
+            'start_date': start_date.strftime('%Y-%m-%d'),
+            'end_date': timezone.now().strftime('%Y-%m-%d')
+        })
+    
+    @action(detail=False, methods=['get'])
+    def monthly_revenue(self, request):
+        """Get monthly revenue breakdown"""
+        months = int(request.query_params.get('months', 12))
+        start_date = timezone.now() - timedelta(days=months * 30)
+        
+        # Monthly booking revenue
+        monthly_bookings = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out'],
+            created_at__gte=start_date
+        ).annotate(
+            month=TruncMonth('created_at')
+        ).values('month').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('month')
+        
+        # Monthly services revenue
+        monthly_services = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed'],
+            added_at__gte=start_date
+        ).annotate(
+            month=TruncMonth('added_at')
+        ).values('month').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('month')
+        
+        # Monthly invoice items revenue
+        monthly_items = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            added_at__gte=start_date
+        ).annotate(
+            month=TruncMonth('added_at')
+        ).values('month').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('month')
+        
+        # Combine monthly data
+        monthly_revenue = {}
+        
+        # Process bookings
+        for item in monthly_bookings:
+            month_str = item['month'].strftime('%Y-%m')
+            if month_str not in monthly_revenue:
+                monthly_revenue[month_str] = {
+                    'month': month_str,
+                    'month_name': item['month'].strftime('%B %Y'),
+                    'total_revenue': 0,
+                    'room_revenue': 0,
+                    'services_revenue': 0,
+                    'items_revenue': 0,
+                    'total_transactions': 0
+                }
+            monthly_revenue[month_str]['room_revenue'] = float(item['revenue'] or 0)
+            monthly_revenue[month_str]['total_transactions'] += item['count']
+        
+        # Process services
+        for item in monthly_services:
+            month_str = item['month'].strftime('%Y-%m')
+            if month_str not in monthly_revenue:
+                monthly_revenue[month_str] = {
+                    'month': month_str,
+                    'month_name': item['month'].strftime('%B %Y'),
+                    'total_revenue': 0,
+                    'room_revenue': 0,
+                    'services_revenue': 0,
+                    'items_revenue': 0,
+                    'total_transactions': 0
+                }
+            monthly_revenue[month_str]['services_revenue'] += float(item['revenue'] or 0)
+            monthly_revenue[month_str]['total_transactions'] += item['count']
+        
+        # Process invoice items
+        for item in monthly_items:
+            month_str = item['month'].strftime('%Y-%m')
+            if month_str not in monthly_revenue:
+                monthly_revenue[month_str] = {
+                    'month': month_str,
+                    'month_name': item['month'].strftime('%B %Y'),
+                    'total_revenue': 0,
+                    'room_revenue': 0,
+                    'services_revenue': 0,
+                    'items_revenue': 0,
+                    'total_transactions': 0
+                }
+            monthly_revenue[month_str]['items_revenue'] += float(item['revenue'] or 0)
+            monthly_revenue[month_str]['total_transactions'] += item['count']
+        
+        # Calculate total revenue for each month
+        for month_data in monthly_revenue.values():
+            month_data['total_revenue'] = (
+                month_data['room_revenue'] + 
+                month_data['services_revenue'] + 
+                month_data['items_revenue']
+            )
+        
+        # Sort by month
+        sorted_revenue = sorted(monthly_revenue.values(), key=lambda x: x['month'])
+        
+        return Response({
+            'monthly_revenue': sorted_revenue,
+            'period_months': months,
+            'start_date': start_date.strftime('%Y-%m-%d'),
+            'end_date': timezone.now().strftime('%Y-%m-%d')
+        })
+    
+    @action(detail=False, methods=['get'])
+    def revenue_sources(self, request):
+        """Get revenue breakdown by source"""
+        # Room revenue by booking source
+        booking_sources = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out']
+        ).values('source').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('-revenue')
+        
+        # Service revenue by category
+        service_categories = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed']
+        ).values('service__category').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('-revenue')
+        
+        # Invoice items by category
+        invoice_categories = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out']
+        ).values('invoice_item__category').annotate(
+            revenue=Sum('total_price'),
+            count=Count('id')
+        ).order_by('-revenue')
+        
+        # Format booking sources
+        booking_source_choices = dict(Booking.SOURCE_CHOICES)
+        formatted_booking_sources = []
+        for item in booking_sources:
+            formatted_booking_sources.append({
+                'source': item['source'],
+                'source_display': booking_source_choices.get(item['source'], item['source']),
+                'revenue': float(item['revenue'] or 0),
+                'transaction_count': item['count']
+            })
+        
+        # Format service categories
+        from services.models import Service
+        service_category_choices = dict(Service.CATEGORY_CHOICES)
+        formatted_service_categories = []
+        for item in service_categories:
+            formatted_service_categories.append({
+                'category': item['service__category'],
+                'category_display': service_category_choices.get(item['service__category'], item['service__category']),
+                'revenue': float(item['revenue'] or 0),
+                'transaction_count': item['count']
+            })
+        
+        # Format invoice categories
+        from invoices.models import InvoiceItem
+        invoice_category_choices = dict(InvoiceItem.CATEGORY_CHOICES)
+        formatted_invoice_categories = []
+        for item in invoice_categories:
+            formatted_invoice_categories.append({
+                'category': item['invoice_item__category'],
+                'category_display': invoice_category_choices.get(item['invoice_item__category'], item['invoice_item__category']),
+                'revenue': float(item['revenue'] or 0),
+                'transaction_count': item['count']
+            })
+        
+        return Response({
+            'booking_sources': formatted_booking_sources,
+            'service_categories': formatted_service_categories,
+            'invoice_categories': formatted_invoice_categories
+        })
+    
+    @action(detail=False, methods=['get'])
+    def top_performing(self, request):
+        """Get top performing rooms, services, and items"""
+        # Top performing rooms by revenue
+        top_rooms = Booking.objects.filter(
+            status__in=['confirmed', 'checked_in', 'checked_out']
+        ).values('room__number', 'room__type').annotate(
+            revenue=Sum('total_price'),
+            bookings_count=Count('id')
+        ).order_by('-revenue')[:10]
+        
+        # Top performing services
+        top_services = BookingService.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out'],
+            status__in=['confirmed', 'completed']
+        ).values('service__name', 'service__category').annotate(
+            revenue=Sum('total_price'),
+            orders_count=Count('id')
+        ).order_by('-revenue')[:10]
+        
+        # Top performing invoice items
+        top_items = BookingInvoiceItem.objects.filter(
+            booking__status__in=['confirmed', 'checked_in', 'checked_out']
+        ).values('invoice_item__name', 'invoice_item__category').annotate(
+            revenue=Sum('total_price'),
+            orders_count=Count('id')
+        ).order_by('-revenue')[:10]
+        
+        # Format results
+        formatted_rooms = []
+        for room in top_rooms:
+            formatted_rooms.append({
+                'room_number': room['room__number'],
+                'room_type': room['room__type'],
+                'revenue': float(room['revenue'] or 0),
+                'bookings_count': room['bookings_count']
+            })
+        
+        formatted_services = []
+        for service in top_services:
+            formatted_services.append({
+                'service_name': service['service__name'],
+                'category': service['service__category'],
+                'revenue': float(service['revenue'] or 0),
+                'orders_count': service['orders_count']
+            })
+        
+        formatted_items = []
+        for item in top_items:
+            formatted_items.append({
+                'item_name': item['invoice_item__name'],
+                'category': item['invoice_item__category'],
+                'revenue': float(item['revenue'] or 0),
+                'orders_count': item['orders_count']
+            })
+        
+        return Response({
+            'top_rooms': formatted_rooms,
+            'top_services': formatted_services,
+            'top_items': formatted_items
+        })
