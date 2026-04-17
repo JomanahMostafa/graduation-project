@@ -186,7 +186,7 @@ export default function Hero({ hero, partnerLogos, heroHighlights }) {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
               <Link
                 id="demo"
-                href="/landing"
+                href="/signup"
                 className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-shadow hover:shadow-xl hover:shadow-primary/35"
               >
                 {hero.primaryCta}
@@ -194,13 +194,22 @@ export default function Hero({ hero, partnerLogos, heroHighlights }) {
             </motion.div>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
               <Link
-                href="#platform"
+                href="#features"
                 className="inline-flex min-w-[180px] items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 px-6 py-3.5 text-sm font-semibold text-gray-800 transition-colors hover:border-gray-300 hover:bg-white"
               >
                 {hero.secondaryCta}
               </Link>
             </motion.div>
           </motion.div>
+
+          {hero.trustLine && (
+            <motion.p
+              variants={item}
+              className="mt-3 text-sm text-gray-500"
+            >
+              {hero.trustLine}
+            </motion.p>
+          )}
         </motion.div>
 
         <PartnerLogosRow

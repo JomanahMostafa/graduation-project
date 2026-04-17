@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
 import Navbar from "@/components/home/Navbar";
+import { PLANS, pricingFAQ } from "@/data/pricing";
 
 function localePath(locale, path) { return `/${locale}${path}`; }
 
@@ -128,49 +129,47 @@ export default function PricingPage() {
         <section className="py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.1 }} variants={stagger} className="grid gap-8 md:grid-cols-3">
-              {PLANS.map(({ key, monthlyPrice, annualPrice, features_en, features_ar, highlight }) => {
-                const price = annual ? annualPrice : monthlyPrice;
-                const features = isAr ? features_ar : features_en;
+              {PLANS.map((plan) => {
+                const price = annual ? plan.annualPrice : plan.monthlyPrice;
+                const billing = annual ? "annual" : "monthly";
                 return (
                   <motion.div
-                    key={key}
+                    key={plan.id}
                     variants={fadeUp}
                     className={`relative flex flex-col rounded-2xl p-8 ${
-                      highlight
+                      plan.popular
                         ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
                         : "border border-gray-200 bg-white shadow-soft"
                     }`}
                   >
-                    {highlight && (
+                    {plan.popular && (
                       <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
                         {t("mostPopular")}
                       </span>
                     )}
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900">{t(`${key}Name`)}</h2>
-                      <p className="mt-2 text-sm text-gray-500">{t(`${key}Desc`)}</p>
+                      <h2 className="text-xl font-bold text-gray-900">{t(plan.nameKey)}</h2>
+                      <p className="mt-2 text-sm text-gray-500">{t(plan.descKey)}</p>
 
                       <div className="mt-6 flex items-end gap-1">
                         <AnimatePresence mode="wait">
                           <motion.span
-                            key={`${key}-${annual}`}
+                            key={`${plan.id}-${annual}`}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.2 }}
                             className="text-4xl font-extrabold tracking-tight text-gray-900"
                           >
-                            {price !== null ? `$${price}` : t(`${key}Price`)}
+                            ${price}
                           </motion.span>
                         </AnimatePresence>
-                        {price !== null && (
-                          <span className="mb-1 text-sm text-gray-400">{annual ? t("perMonthBilled") : t("perMonth")}</span>
-                        )}
+                        <span className="mb-1 text-sm text-gray-400">{annual ? t("perMonthBilled") : t("perMonth")}</span>
                       </div>
                     </div>
 
                     <ul className="mt-8 flex-1 space-y-3">
-                      {features.map((f) => (
+                      {plan.features.map((f) => (
                         <li key={f} className="flex items-start gap-2.5 text-sm text-gray-600">
                           <svg className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
@@ -181,25 +180,16 @@ export default function PricingPage() {
                     </ul>
 
                     <div className="mt-8">
-                      {price !== null ? (
-                        <Link
-                          href={localePath(locale, "/landing")}
-                          className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
-                            highlight
-                              ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
-                              : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
-                          }`}
-                        >
-                          {t("getStarted")}
-                        </Link>
-                      ) : (
-                        <Link
-                          href={localePath(locale, "/contact")}
-                          className="block w-full rounded-xl border-2 border-primary py-3.5 text-center text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-white"
-                        >
-                          {t("contactSales")}
-                        </Link>
-                      )}
+                      <Link
+                        href={localePath(locale, `/signup?plan=${plan.id}&billing=${billing}`)}
+                        className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
+                          plan.popular
+                            ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
+                            : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
+                        }`}
+                      >
+                        {t("getStarted")}
+                      </Link>
                     </div>
                   </motion.div>
                 );
@@ -215,13 +205,13 @@ export default function PricingPage() {
               {t("faqTitle")}
             </motion.h2>
             <div className="space-y-3">
-              {FAQS.map((faq, i) => (
+              {pricingFAQ.map((faq, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.04 }} className="rounded-xl border border-gray-200 bg-white overflow-hidden">
                   <button
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="flex w-full items-center justify-between px-6 py-4 text-start"
                   >
-                    <span className="font-semibold text-gray-900 text-sm">{isAr ? faq.ar_q : faq.en_q}</span>
+                    <span className="font-semibold text-gray-900 text-sm">{faq.q}</span>
                     <svg className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${openFaq === i ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
@@ -229,7 +219,7 @@ export default function PricingPage() {
                   <AnimatePresence>
                     {openFaq === i && (
                       <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }} className="overflow-hidden">
-                        <p className="px-6 pb-5 text-sm text-gray-500 leading-relaxed">{isAr ? faq.ar_a : faq.en_a}</p>
+                        <p className="px-6 pb-5 text-sm text-gray-500 leading-relaxed">{faq.a}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -249,10 +239,10 @@ export default function PricingPage() {
                 <h2 className="text-3xl font-bold tracking-tight text-white">{t("ctaTitle")}</h2>
                 <p className="mt-4 text-lg text-blue-100">{t("ctaSubtitle")}</p>
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-                  <Link href={localePath(locale, "/contact")} className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-white px-6 py-3.5 text-sm font-semibold text-primary shadow-lg hover:shadow-xl">
+                  <Link href={localePath(locale, "/signup")} className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-white px-6 py-3.5 text-sm font-semibold text-primary shadow-lg hover:shadow-xl">
                     {t("ctaPrimary")}
                   </Link>
-                  <Link href={localePath(locale, "/#platform")} className="inline-flex min-w-[180px] items-center justify-center rounded-2xl border-2 border-white/80 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10">
+                  <Link href={localePath(locale, "/#features")} className="inline-flex min-w-[180px] items-center justify-center rounded-2xl border-2 border-white/80 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/10">
                     {t("ctaSecondary")}
                   </Link>
                 </div>

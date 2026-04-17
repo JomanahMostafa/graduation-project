@@ -7,9 +7,12 @@ import Navbar from "./Navbar";
 import Hero from "./Hero";
 import Features from "./Features";
 import FeatureSections from "./FeatureSections";
+import HowItWorks from "./HowItWorks";
 import Stats from "./Stats";
+import Testimonials from "./Testimonials";
 import CTA from "./CTA";
 import Footer from "./Footer";
+import CookieConsent from "@/components/CookieConsent";
 
 /**
  * Fetches landing content from the mock API and renders all sections.
@@ -83,12 +86,15 @@ export default function HomePage({ locale = "en" }) {
               partnerLogos={data.partnerLogos}
               heroHighlights={data.heroHighlights}
             />
+            <HowItWorks />
             <Features intro={data.featuresIntro} features={data.features} />
             <FeatureSections sections={data.featureSections} />
             <Stats stats={data.stats} />
+            <Testimonials />
             <CTA cta={data.cta} />
           </main>
           <Footer footer={data.footer} />
+          <CookieConsent />
         </motion.div>
       )}
     </AnimatePresence>

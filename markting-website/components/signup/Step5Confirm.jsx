@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { useSignup } from "@/contexts/SignupContext";
+import { registerHotel } from "@/lib/api";
+import { PLANS } from "@/data/pricing";
+
+export default function Step5Confirm() {
+  const { fields, isSubmitting, setIsSubmitting } = useSignup();
+  const submitted = useRef(false);
+
+  const plan = PLANS.find((p) => p.id === fields.planId) || PLANS[1];
+
+  useEffect(() => {
+    if (submitted.current) return;
+    submitted.current = true;
+    handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleSubmit() {
+    setIsSubmitting(true);
+    try {
+      const stripePrice =
+        fields.billing === "annual"
+          ? plan.stripeAnnualPriceId
+          : plan.stripeMonthlyPriceId;
+
+      const result = await registerHotel({
+        hotel_name: fields.hotelName,
+        city: fields.city,
+        country: fields.country,
+        num_rooms: parseInt(fields.rooms, 10),
+        owner_first_name: fields.firstName,
+        owner_last_name: fields.lastName,
+        email: fields.email,
+        phone: fields.phone,
+        password: fields.password,
+        plan_id: fields.planId,
+        billing: fields.billing,
+        stripe_price_id: stripePrice,
+        payment_method_id: fields.paymentMethodId,
+      });
+
+      const dashboardUrl =
+        result.redirect_url ||
+        process.env.NEXT_PUBLIC_OWNER_DASHBOARD_URL ||
+        "http://localhost:3001";
+
+      window.location.href = dashboardUrl;
+    } catch (err) {
+      console.error("Registration failed", err);
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-6 py-8 text-center">
+      {isSubmitting ? (
+        <>
+          <motion.div
+            className="h-16 w-16 rounded-full border-4 border-primary border-t-transparent"
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+          />
+          <div>
+            <p className="text-base font-semibold text-gray-900">Setting up your hotel...</p>
+            <p className="mt-1 text-sm text-gray-500">
+              Creating your workspace and configuring your plan.
+            </p>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+            <svg className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-base font-semibold text-gray-900">All Set!</p>
+            <p className="mt-1 text-sm text-gray-500">Redirecting to your dashboard...</p>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

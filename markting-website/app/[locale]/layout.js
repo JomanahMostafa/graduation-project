@@ -19,9 +19,9 @@ const cairo = Cairo({
 });
 
 export const metadata = {
-  title: "You-Inn — Hotel Management Platform",
+  title: "SSAS PMS — Hotel Management System",
   description:
-    "Cloud-native property management for modern hotels. Operations, distribution, and guest experience in one platform.",
+    "The affordable, cloud-based property management system built for small and medium hotels. Reservations, housekeeping, billing, and analytics in one platform.",
 };
 
 export default async function LocaleLayout({ children, params }) {

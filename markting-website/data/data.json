@@ -1,110 +1,111 @@
 {
   "hero": {
-    "badge": "NEW RELEASE",
-    "title": "The All-in-One Platform to",
-    "titleHighlight": "Grow Your Hotel Business",
-    "subtitle": "Streamline operations, maximize revenue, and deliver unforgettable guest experiences with a cloud-native PMS built for modern hospitality teams.",
-    "primaryCta": "Request a Demo",
-    "secondaryCta": "Learn More",
-    "trustedBy": "Trusted by leading hotel brands globally"
+    "badge": "Hotel PMS SaaS",
+    "title": "Hotel Management That",
+    "titleHighlight": "Actually Works",
+    "subtitle": "The affordable, cloud-based property management system built for small and medium hotels. Set up in hours, not months.",
+    "primaryCta": "Start Your Free 14-Day Trial",
+    "secondaryCta": "See How It Works",
+    "trustLine": "No credit card required \u00b7 Cancel anytime \u00b7 Setup in 2 hours",
+    "trustedBy": "Trusted by hotels across Egypt and the Middle East"
   },
   "partnerLogos": [
-    { "name": "Azure", "abbr": "AZ" },
-    { "name": "Cloudflare", "abbr": "CF" },
-    { "name": "Vercel", "abbr": "Vc" },
-    { "name": "Stripe", "abbr": "S" },
-    { "name": "Linear", "abbr": "L" }
+    { "name": "Cairo", "abbr": "CA" },
+    { "name": "Alex", "abbr": "AX" },
+    { "name": "Hurghada", "abbr": "HG" },
+    { "name": "Sharm", "abbr": "SH" },
+    { "name": "Luxor", "abbr": "LX" }
   ],
   "heroHighlights": [
     {
       "id": "h1",
-      "label": "Faster check-in",
+      "label": "Less manual work",
       "value": "40%",
       "iconName": "zap",
       "tint": "blue"
     },
     {
       "id": "h2",
-      "label": "RevPAR uplift",
-      "value": "+15%",
+      "label": "Bookings processed",
+      "value": "2M+",
       "iconName": "trending",
       "tint": "purple"
     },
     {
       "id": "h3",
-      "label": "Support SLA",
-      "value": "24/7",
+      "label": "Average setup time",
+      "value": "2 hrs",
       "iconName": "headset",
       "tint": "green"
     }
   ],
   "featuresIntro": {
-    "title": "Why Choose You-Inn?",
-    "subtitle": "Everything your property needs to operate smarter—from the front desk to distribution and guest-facing touchpoints."
+    "title": "Everything Your Hotel Needs",
+    "subtitle": "From reservations to housekeeping, billing to analytics \u2014 SSAS PMS covers every operation in your hotel."
   },
   "features": [
     {
       "id": "f1",
-      "title": "Cloud-native",
-      "description": "Always-on access, automatic updates, and enterprise-grade security without on-premise headaches.",
-      "iconName": "cloud"
+      "title": "Smart Reservation Management",
+      "description": "Handle reservations from 10+ channels with automatic status transitions. Booking references, special requests, and source tracking built in.",
+      "iconName": "calendar"
     },
     {
       "id": "f2",
-      "title": "24/7 Global Support",
-      "description": "Dedicated hospitality specialists and proactive monitoring so your team never misses a beat.",
-      "iconName": "support"
+      "title": "Intelligent Housekeeping",
+      "description": "Cleaning tasks auto-created on every checkout. Assign by priority, balance workload, and document with before/after photos.",
+      "iconName": "sparkles"
     },
     {
       "id": "f3",
-      "title": "Scalable Architecture",
-      "description": "From boutique inns to multi-property groups—scale rooms, users, and integrations effortlessly.",
-      "iconName": "layers"
+      "title": "Guest Relationship Management",
+      "description": "Rich guest profiles with stay history, preferences, VIP flags, and total revenue per guest. Flag blacklisted guests automatically.",
+      "iconName": "users"
     },
     {
       "id": "f4",
-      "title": "Real-time Analytics",
-      "description": "Live occupancy, ADR, and channel performance in dashboards your leadership team will actually use.",
-      "iconName": "chart"
+      "title": "Automated Billing & Invoicing",
+      "description": "Every booking auto-generates an invoice. Track room charges, services, minibar, and partial payments across all payment methods.",
+      "iconName": "receipt"
     },
     {
       "id": "f5",
-      "title": "Deep Integrations",
-      "description": "Connect POS, accounting, keyless entry, and 500+ travel partners through a unified API layer.",
-      "iconName": "plug"
+      "title": "Business Analytics & Reports",
+      "description": "Real-time KPI dashboard with occupancy rates, revenue trends, and per-source breakdown. Export to CSV for external analysis.",
+      "iconName": "chart"
     },
     {
       "id": "f6",
-      "title": "Mobile-first Staff Tools",
-      "description": "Housekeeping, maintenance, and front office workflows optimized for tablets and phones.",
-      "iconName": "mobile"
+      "title": "Role-Based Staff Access",
+      "description": "Owner, Manager, Receptionist, Housekeeping \u2014 four built-in roles with granular permission controls. Each staff member sees only what they need.",
+      "iconName": "shield"
     }
   ],
   "featureSections": [
     {
       "id": "fs1",
-      "category": "SMART OPERATIONS",
-      "title": "Operations & PMS",
-      "subtitle": "Command center for your property",
-      "description": "Unify reservations, housekeeping, billing, and reporting in one intuitive workspace. Give every team real-time visibility so nothing falls through the cracks.",
+      "category": "RESERVATIONS",
+      "title": "Bookings & Front Desk",
+      "subtitle": "Your complete reservation command center",
+      "description": "Manage every booking from confirmation to checkout. Automatic status updates, booking references in BKG-YYYYMMDD format, special requests, and a visual calendar give your front desk team full visibility.",
       "imagePath": "/images/operations-pms.png",
       "isReversed": false
     },
     {
       "id": "fs2",
-      "category": "DISTRIBUTION",
-      "title": "Distribution & Channel Manager",
-      "subtitle": "Sell everywhere, manage once",
-      "description": "Sync rates and inventory across OTAs and direct channels in seconds. Reduce overbookings, eliminate spreadsheet chaos, and protect rate parity automatically.",
+      "category": "HOUSEKEEPING",
+      "title": "Housekeeping & Maintenance",
+      "subtitle": "Clean rooms, happy guests",
+      "description": "The moment a guest checks out, a high-priority cleaning task is automatically created and assigned. Track progress in real time, upload before/after photos, and never miss a room turnaround.",
       "imagePath": "/images/distribution-channel-manager.png",
       "isReversed": true
     },
     {
       "id": "fs3",
-      "category": "GUEST EXPERIENCE",
-      "title": "Guest Experience",
-      "subtitle": "Moments that earn five-star reviews",
-      "description": "Digital check-in, messaging, upsells, and personalized itineraries—delivered through a polished guest portal that feels like your brand, not a generic template.",
+      "category": "BILLING",
+      "title": "Invoicing & Payments",
+      "subtitle": "Zero missed charges, every time",
+      "description": "Every booking auto-generates a draft invoice. Room charges, services, minibar, and additional items all flow in automatically. Support for cash, card, bank transfer, and corporate accounts.",
       "imagePath": "/images/guest-experience.png",
       "isReversed": false
     }
@@ -112,82 +113,69 @@
   "stats": [
     {
       "id": "s1",
-      "value": "10M+",
-      "label": "Total Bookings",
+      "value": "500+",
+      "label": "Hotels Using SSAS PMS",
       "accent": "emerald"
     },
     {
       "id": "s2",
-      "value": "+15%",
-      "label": "Avg. Revenue Increase",
+      "value": "2M+",
+      "label": "Bookings Processed",
       "accent": "sky"
     },
     {
       "id": "s3",
-      "value": "5k+",
-      "label": "Hotels Worldwide",
+      "value": "40%",
+      "label": "Reduction in Manual Work",
       "accent": "emerald"
     },
     {
       "id": "s4",
-      "value": "99.9%",
-      "label": "Platform Uptime",
+      "value": "2 hrs",
+      "label": "Average Setup Time",
       "accent": "sky"
     }
   ],
   "cta": {
-    "title": "Ready to Transform Your Property?",
-    "subtitle": "Join thousands of hoteliers who run smarter operations, happier teams, and more profitable portfolios with You-Inn.",
-    "primaryCta": "Request a Demo",
-    "secondaryCta": "Contact Sales"
+    "title": "Ready to run your hotel smarter?",
+    "subtitle": "Join 500+ hotels already using SSAS PMS. Start your free 14-day trial today.",
+    "primaryCta": "Get Started Free",
+    "secondaryCta": "See Pricing"
   },
   "footer": {
-    "tagline": "The modern operating system for ambitious hospitality brands.",
+    "tagline": "The affordable property management system for small and medium hotels.",
     "columns": [
       {
         "heading": "Product",
         "links": [
-          { "label": "Overview", "href": "#" },
-          { "label": "PMS", "href": "#" },
-          { "label": "Channel Manager", "href": "#" },
-          { "label": "Guest Portal", "href": "#" },
-          { "label": "Integrations", "href": "#" }
+          { "label": "Features", "href": "/#features" },
+          { "label": "Pricing", "href": "/pricing" },
+          { "label": "About", "href": "/about" },
+          { "label": "Contact", "href": "/contact" }
         ]
       },
       {
         "heading": "Company",
         "links": [
-          { "label": "About", "href": "#" },
-          { "label": "Careers", "href": "#" },
-          { "label": "Press", "href": "#" },
-          { "label": "Partners", "href": "#" }
+          { "label": "About", "href": "/about" },
+          { "label": "Contact", "href": "/contact" },
+          { "label": "Privacy Policy", "href": "/privacy" },
+          { "label": "Terms of Service", "href": "/terms" }
         ]
       },
       {
-        "heading": "Resources",
+        "heading": "Get Started",
         "links": [
-          { "label": "Blog", "href": "#" },
-          { "label": "Help Center", "href": "#" },
-          { "label": "API Docs", "href": "#" },
-          { "label": "Status", "href": "#" }
+          { "label": "Start Free Trial", "href": "/signup" },
+          { "label": "Choose a Plan", "href": "/pricing" },
+          { "label": "Login", "href": "/login" }
         ]
       }
     ],
     "legal": [
-      { "label": "Privacy", "href": "#" },
-      { "label": "Terms", "href": "#" },
-      { "label": "Security", "href": "#" }
+      { "label": "Privacy", "href": "/privacy" },
+      { "label": "Terms", "href": "/terms" }
     ],
-    "copyright": "© 2026 You-Inn. All rights reserved."
-  },
-  "navbar": {
-    "links": [
-      { "label": "Platform", "href": "#platform" },
-      { "label": "Solutions", "href": "#solutions" },
-      { "label": "Customers", "href": "#customers" },
-      { "label": "Pricing", "href": "#pricing" }
-    ],
-    "demoLabel": "Request a Demo",
-    "loginLabel": "Log In"
+    "copyright": "\u00a9 2025 SSAS PMS \u2014 Egyptian E-Learning University. All rights reserved."
   }
 }
