@@ -31,6 +31,18 @@ const FALLBACK_SERVICES = [
   { id: 9, name_en: "API & Integrations", name_ar: "API والتكاملات", desc_en: "REST API and 100+ pre-built integrations with POS, spa, parking, and F&B systems.", desc_ar: "REST API وأكثر من 100 تكامل جاهز مع أنظمة نقاط البيع والسبا والمواقف.", category: "distribution", icon: "🔌" },
 ];
 
+const SERVICE_ICONS = {
+  1: ConciergeBell,
+  2: TrendingUp,
+  3: Sparkles,
+  4: Globe,
+  5: Heart,
+  6: BarChart2,
+  7: CreditCard,
+  8: Wrench,
+  9: Plug,
+};
+
 const CATEGORIES_EN = ["All", "Operations", "Revenue", "Distribution", "Guest", "Finance"];
 const CATEGORIES_AR = ["الكل", "العمليات", "الإيرادات", "التوزيع", "النزيل", "المالية"];
 const CATEGORY_KEYS = ["all", "operations", "revenue", "distribution", "guest", "finance"];

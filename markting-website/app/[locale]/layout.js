@@ -4,6 +4,7 @@ import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { AuthProvider } from "@/contexts/AuthContext";
+import SiteFooter from "@/components/home/SiteFooter";
 import "../globals.css";
 
 const inter = Inter({
@@ -43,7 +44,10 @@ export default async function LocaleLayout({ children, params }) {
     >
       <body className={`min-h-screen ${isAr ? "font-cairo" : "font-sans"}`}>
         <NextIntlClientProvider messages={messages}>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            {children}
+            <SiteFooter locale={locale} />
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

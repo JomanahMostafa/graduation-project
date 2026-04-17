@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
 import Navbar from "@/components/home/Navbar";
-import { PLANS, pricingFAQ } from "@/data/pricing";
 
 function localePath(locale, path) { return `/${locale}${path}`; }
 
@@ -132,44 +131,49 @@ export default function PricingPage() {
               {PLANS.map((plan) => {
                 const price = annual ? plan.annualPrice : plan.monthlyPrice;
                 const billing = annual ? "annual" : "monthly";
+                const features = isAr ? plan.features_ar : plan.features_en;
+                const planName = t(`${plan.key}Name`);
+                const planDesc = t(`${plan.key}Desc`);
                 return (
                   <motion.div
-                    key={plan.id}
+                    key={plan.key}
                     variants={fadeUp}
                     className={`relative flex flex-col rounded-2xl p-8 ${
-                      plan.popular
+                      plan.highlight
                         ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
                         : "border border-gray-200 bg-white shadow-soft"
                     }`}
                   >
-                    {plan.popular && (
+                    {plan.highlight && (
                       <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
                         {t("mostPopular")}
                       </span>
                     )}
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900">{t(plan.nameKey)}</h2>
-                      <p className="mt-2 text-sm text-gray-500">{t(plan.descKey)}</p>
+                      <h2 className="text-xl font-bold text-gray-900">{planName}</h2>
+                      <p className="mt-2 text-sm text-gray-500">{planDesc}</p>
 
                       <div className="mt-6 flex items-end gap-1">
                         <AnimatePresence mode="wait">
                           <motion.span
-                            key={`${plan.id}-${annual}`}
+                            key={`${plan.key}-${annual}`}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.2 }}
                             className="text-4xl font-extrabold tracking-tight text-gray-900"
                           >
-                            ${price}
+                            {price !== null ? `$${price}` : t("contactSales")}
                           </motion.span>
                         </AnimatePresence>
-                        <span className="mb-1 text-sm text-gray-400">{annual ? t("perMonthBilled") : t("perMonth")}</span>
+                        {price !== null && (
+                          <span className="mb-1 text-sm text-gray-400">{annual ? t("perMonthBilled") : t("perMonth")}</span>
+                        )}
                       </div>
                     </div>
 
                     <ul className="mt-8 flex-1 space-y-3">
-                      {plan.features.map((f) => (
+                      {features.map((f) => (
                         <li key={f} className="flex items-start gap-2.5 text-sm text-gray-600">
                           <svg className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
@@ -181,14 +185,14 @@ export default function PricingPage() {
 
                     <div className="mt-8">
                       <Link
-                        href={localePath(locale, `/signup?plan=${plan.id}&billing=${billing}`)}
+                        href={localePath(locale, `/signup?plan=${plan.key}&billing=${billing}`)}
                         className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
-                          plan.popular
+                          plan.highlight
                             ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
                             : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
                         }`}
                       >
-                        {t("getStarted")}
+                        {plan.key === "enterprise" ? t("contactSales") : t("getStarted")}
                       </Link>
                     </div>
                   </motion.div>
@@ -205,13 +209,13 @@ export default function PricingPage() {
               {t("faqTitle")}
             </motion.h2>
             <div className="space-y-3">
-              {pricingFAQ.map((faq, i) => (
+              {FAQS.map((faq, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.04 }} className="rounded-xl border border-gray-200 bg-white overflow-hidden">
                   <button
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="flex w-full items-center justify-between px-6 py-4 text-start"
                   >
-                    <span className="font-semibold text-gray-900 text-sm">{faq.q}</span>
+                    <span className="font-semibold text-gray-900 text-sm">{isAr ? faq.ar_q : faq.en_q}</span>
                     <svg className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${openFaq === i ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
@@ -219,7 +223,7 @@ export default function PricingPage() {
                   <AnimatePresence>
                     {openFaq === i && (
                       <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} transition={{ duration: 0.25, ease: "easeInOut" }} className="overflow-hidden">
-                        <p className="px-6 pb-5 text-sm text-gray-500 leading-relaxed">{faq.a}</p>
+                        <p className="px-6 pb-5 text-sm text-gray-500 leading-relaxed">{isAr ? faq.ar_a : faq.en_a}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>

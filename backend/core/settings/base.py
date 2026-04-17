@@ -5,6 +5,7 @@ Shared across all environments. All secrets via python-decouple.
 from pathlib import Path
 from decouple import config
 from datetime import timedelta
+from django.urls import reverse_lazy
 
 # BASE_DIR points to the backend/ folder
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -32,6 +33,7 @@ INSTALLED_APPS = [
     'django_filters',
     'django_celery_beat',
     'django_celery_results',
+    'drf_spectacular',
 
     # Local apps
     'core.apps.CoreConfig',
@@ -109,6 +111,25 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
     ),
     'EXCEPTION_HANDLER': 'core.exceptions.custom_exception_handler',
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# ── drf-spectacular (OpenAPI / Swagger) ───────────────────────────────────────
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'SSAS PMS API',
+    'DESCRIPTION': (
+        'REST API for the SSAS Property Management System. '
+        'All endpoints (except auth) require a Bearer JWT token.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SCHEMA_PATH_PREFIX': r'/api/',
+    'SWAGGER_UI_SETTINGS': {
+        'deepLinking': True,
+        'persistAuthorization': True,
+        'displayOperationId': False,
+    },
 }
 
 # ── JWT ───────────────────────────────────────────────────────────────────────
@@ -195,11 +216,186 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-# ── Unfold admin theme (preserved from existing config) ───────────────────────
+# ── Unfold admin theme ────────────────────────────────────────────────────────
 UNFOLD = {
     "SITE_TITLE": "SSAS PMS",
     "SITE_HEADER": "SSAS PMS Admin",
     "SITE_URL": "/",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            # ── Property Management ──────────────────────────────────────
+            {
+                "title": "Property",
+                "separator": False,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Rooms",
+                        "icon": "hotel",
+                        "link": reverse_lazy("admin:rooms_room_changelist"),
+                    },
+                    {
+                        "title": "Guests",
+                        "icon": "people",
+                        "link": reverse_lazy("admin:guests_guest_changelist"),
+                    },
+                ],
+            },
+            # ── Bookings ─────────────────────────────────────────────────
+            {
+                "title": "Bookings",
+                "separator": False,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Bookings",
+                        "icon": "calendar_month",
+                        "link": reverse_lazy("admin:bookings_booking_changelist"),
+                    },
+                ],
+            },
+            # ── Services ─────────────────────────────────────────────────
+            {
+                "title": "Services",
+                "separator": False,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Services",
+                        "icon": "room_service",
+                        "link": reverse_lazy("admin:services_service_changelist"),
+                    },
+                    {
+                        "title": "Service Items",
+                        "icon": "list",
+                        "link": reverse_lazy("admin:services_serviceitem_changelist"),
+                    },
+                    {
+                        "title": "Booking Services",
+                        "icon": "add_shopping_cart",
+                        "link": reverse_lazy("admin:services_bookingservice_changelist"),
+                    },
+                ],
+            },
+            # ── Finance ──────────────────────────────────────────────────
+            {
+                "title": "Finance",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Invoices",
+                        "icon": "receipt_long",
+                        "link": reverse_lazy("admin:invoices_invoice_changelist"),
+                    },
+                    {
+                        "title": "Invoice Items",
+                        "icon": "receipt",
+                        "link": reverse_lazy("admin:invoices_invoiceitem_changelist"),
+                    },
+                    {
+                        "title": "Booking Invoice Items",
+                        "icon": "request_quote",
+                        "link": reverse_lazy("admin:invoices_bookinginvoiceitem_changelist"),
+                    },
+                ],
+            },
+            # ── Housekeeping ─────────────────────────────────────────────
+            {
+                "title": "Housekeeping",
+                "separator": False,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Tasks",
+                        "icon": "cleaning_services",
+                        "link": reverse_lazy("admin:housekeeping_task_changelist"),
+                    },
+                    {
+                        "title": "Staff",
+                        "icon": "badge",
+                        "link": reverse_lazy("admin:housekeeping_housekeepinguser_changelist"),
+                    },
+                ],
+            },
+            # ── Tenants & Plans ──────────────────────────────────────────
+            {
+                "title": "Tenants & Plans",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Tenants",
+                        "icon": "domain",
+                        "link": reverse_lazy("admin:tenants_tenant_changelist"),
+                    },
+                    {
+                        "title": "Plans",
+                        "icon": "layers",
+                        "link": reverse_lazy("admin:tenants_plan_changelist"),
+                    },
+                    {
+                        "title": "Subscriptions",
+                        "icon": "subscriptions",
+                        "link": reverse_lazy("admin:tenants_subscription_changelist"),
+                    },
+                ],
+            },
+            # ── Users & Auth ─────────────────────────────────────────────
+            {
+                "title": "Users & Auth",
+                "separator": False,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "manage_accounts",
+                        "link": reverse_lazy("admin:users_customuser_changelist"),
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                    {
+                        "title": "Blacklisted Tokens",
+                        "icon": "block",
+                        "link": reverse_lazy("admin:token_blacklist_blacklistedtoken_changelist"),
+                    },
+                ],
+            },
+            # ── Celery Beat ──────────────────────────────────────────────
+            {
+                "title": "Scheduled Tasks",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Periodic Tasks",
+                        "icon": "schedule",
+                        "link": reverse_lazy("admin:django_celery_beat_periodictask_changelist"),
+                    },
+                    {
+                        "title": "Task Results",
+                        "icon": "task_alt",
+                        "link": reverse_lazy("admin:django_celery_results_taskresult_changelist"),
+                    },
+                    {
+                        "title": "Cron Schedules",
+                        "icon": "alarm",
+                        "link": reverse_lazy("admin:django_celery_beat_crontabschedule_changelist"),
+                    },
+                    {
+                        "title": "Interval Schedules",
+                        "icon": "timer",
+                        "link": reverse_lazy("admin:django_celery_beat_intervalschedule_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
 }

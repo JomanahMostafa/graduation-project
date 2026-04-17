@@ -11,7 +11,6 @@ import HowItWorks from "./HowItWorks";
 import Stats from "./Stats";
 import Testimonials from "./Testimonials";
 import CTA from "./CTA";
-import Footer from "./Footer";
 import CookieConsent from "@/components/CookieConsent";
 
 /**
@@ -93,7 +92,6 @@ export default function HomePage({ locale = "en" }) {
             <Testimonials />
             <CTA cta={data.cta} />
           </main>
-          <Footer footer={data.footer} />
           <CookieConsent />
         </motion.div>
       )}
