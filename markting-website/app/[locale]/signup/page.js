@@ -1,25 +1,34 @@
 import SignupWizard from "@/components/signup/SignupWizard";
 import Link from "next/link";
 
+function localePath(locale, path) {
+  return `/${locale}${path}`;
+}
+
 export const metadata = {
-  title: "Get Started — SSAS PMS",
-  description: "Set up your hotel on SSAS PMS. No credit card required for your 14-day free trial.",
+  title: "Get Started — You-Inn",
+  description: "Set up your hotel on You-Inn. No credit card required for your 14-day free trial.",
 };
 
-export default function SignupPage() {
+export default async function SignupPage({ params }) {
+  const { locale } = await params;
+
   return (
     <div className="flex min-h-screen flex-col bg-gray-50">
       {/* Minimal header */}
       <header className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
         <Link
-          href="/"
+          href={localePath(locale, "/")}
           className="text-lg font-bold tracking-tight text-gray-900 hover:text-primary transition-colors"
         >
-          SSAS PMS
+          You-Inn
         </Link>
         <p className="text-sm text-gray-500">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <Link
+            href={localePath(locale, "/login")}
+            className="font-medium text-primary hover:underline"
+          >
             Log in
           </Link>
         </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { useSignup } from "@/contexts/SignupContext";
 import StepIndicator from "./StepIndicator";
 import Step1Hotel from "./Step1Hotel";
@@ -8,14 +9,6 @@ import Step2Owner from "./Step2Owner";
 import Step3Plan from "./Step3Plan";
 import Step4Payment from "./Step4Payment";
 import Step5Confirm from "./Step5Confirm";
-
-const stepTitles = {
-  1: { title: "Hotel Details", subtitle: "Tell us about your property." },
-  2: { title: "Owner Information", subtitle: "Who will manage this account?" },
-  3: { title: "Choose Your Plan", subtitle: "All plans include a 14-day free trial." },
-  4: { title: "Payment", subtitle: "You won't be charged until your trial ends." },
-  5: { title: "Setting Up", subtitle: "Just a moment while we prepare your workspace." },
-};
 
 const STEPS = [null, Step1Hotel, Step2Owner, Step3Plan, Step4Payment, Step5Confirm];
 
@@ -26,9 +19,13 @@ const variants = {
 };
 
 export default function SignupWizard() {
+  const t = useTranslations("signup");
   const { step } = useSignup();
   const StepCmp = STEPS[step];
-  const info = stepTitles[step];
+  const info = {
+    title: t(`step${step}Title`),
+    subtitle: t(`step${step}Subtitle`),
+  };
 
   return (
     <div className="mx-auto w-full max-w-xl rounded-2xl border border-gray-100 bg-white p-8 shadow-card">

@@ -1,4 +1,4 @@
-/** SSAS PMS pricing plans — used by PricingPage and signup wizard Step 3 */
+/** You-Inn pricing plans — used by PricingPage and signup wizard Step 3 */
 export const PLANS = [
   {
     id: "basic",

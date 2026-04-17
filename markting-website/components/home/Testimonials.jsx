@@ -56,7 +56,7 @@ export default function Testimonials() {
             Hotels that run smarter
           </h2>
           <p className="mt-4 text-base text-gray-500">
-            Real results from real hotels using SSAS PMS across Egypt and the Middle East.
+            Real results from real hotels using You-Inn across Egypt and the Middle East.
           </p>
         </motion.div>
 

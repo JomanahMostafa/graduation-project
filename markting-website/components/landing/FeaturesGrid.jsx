@@ -82,8 +82,8 @@ export default function FeaturesGrid() {
             Customer story
           </p>
           <h3 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            "You-Inn didn't just organize our bookings; it transformed our guest
-            experience.”
+            &quot;You-Inn didn&apos;t just organize our bookings; it transformed our guest
+            experience.&quot;
           </h3>
           <p className="mt-4 text-sm leading-7 text-slate-200/90">
             We’ve seen a 40% increase in direct revenue with less manual work

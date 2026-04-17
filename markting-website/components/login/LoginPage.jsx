@@ -63,7 +63,7 @@ export default function LoginPage() {
         <div className="relative z-10">
           <blockquote className="mt-8">
             <p className="text-2xl font-semibold leading-relaxed text-white">
-              "You-Inn cut our check-in time by half and boosted our RevPAR by 18% in the first quarter."
+              &quot;You-Inn cut our check-in time by half and boosted our RevPAR by 18% in the first quarter.&quot;
             </p>
             <footer className="mt-6">
               <p className="font-semibold text-blue-100">Alexandra Holt</p>

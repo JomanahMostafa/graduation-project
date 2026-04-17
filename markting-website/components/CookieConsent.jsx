@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
-const STORAGE_KEY = "ssas_cookie_consent";
+const STORAGE_KEY = "youinn_cookie_consent";
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
@@ -43,7 +43,7 @@ export default function CookieConsent() {
         >
           <p className="text-sm text-gray-600">
             We use cookies to improve your experience.{" "}
-            <Link href="/privacy" className="font-medium text-primary underline-offset-2 hover:underline">
+            <Link href="#privacy" className="font-medium text-primary underline-offset-2 hover:underline">
               Privacy Policy
             </Link>
           </p>

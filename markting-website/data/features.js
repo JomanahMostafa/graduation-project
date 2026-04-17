@@ -1,4 +1,4 @@
-/** SSAS PMS feature list — used by PricingPage, ServicesPage, and feature grids */
+/** You-Inn feature list — used by PricingPage, ServicesPage, and feature grids */
 export const features = [
   {
     id: "reservations",

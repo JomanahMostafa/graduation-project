@@ -1,12 +1,21 @@
 "use client";
 
-const STEPS = ["Hotel Details", "Owner Info", "Choose Plan", "Payment", "Confirm"];
+import { useTranslations } from "next-intl";
 
 export default function StepIndicator({ current }) {
+  const t = useTranslations("signup");
+  const steps = [
+    t("step1Label"),
+    t("step2Label"),
+    t("step3Label"),
+    t("step4Label"),
+    t("step5Label"),
+  ];
+
   return (
     <nav aria-label="Signup progress" className="mb-8">
       <ol className="flex items-center gap-0">
-        {STEPS.map((label, i) => {
+        {steps.map((label, i) => {
           const num = i + 1;
           const status =
             num < current ? "done" : num === current ? "active" : "upcoming";
@@ -38,7 +47,7 @@ export default function StepIndicator({ current }) {
                   {label}
                 </span>
               </div>
-              {i < STEPS.length - 1 && (
+              {i < steps.length - 1 && (
                 <div
                   className={`mx-1 h-px flex-1 transition-all ${
                     num < current ? "bg-primary" : "bg-gray-200"

@@ -20,7 +20,7 @@ const cairo = Cairo({
 });
 
 export const metadata = {
-  title: "SSAS PMS — Hotel Management System",
+  title: "You-Inn — Hotel Management System",
   description:
     "The affordable, cloud-based property management system built for small and medium hotels. Reservations, housekeeping, billing, and analytics in one platform.",
 };

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { useSignup } from "@/contexts/SignupContext";
 import { registerHotel } from "@/lib/api";
 import { PLANS } from "@/data/pricing";
 
 export default function Step5Confirm() {
+  const t = useTranslations("signup");
   const { fields, isSubmitting, setIsSubmitting } = useSignup();
   const submitted = useRef(false);
 
@@ -65,10 +67,8 @@ export default function Step5Confirm() {
             transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
           />
           <div>
-            <p className="text-base font-semibold text-gray-900">Setting up your hotel...</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Creating your workspace and configuring your plan.
-            </p>
+            <p className="text-base font-semibold text-gray-900">{t("submitting")}</p>
+            <p className="mt-1 text-sm text-gray-500">{t("confirmMessage")}</p>
           </div>
         </>
       ) : (
@@ -79,8 +79,8 @@ export default function Step5Confirm() {
             </svg>
           </div>
           <div>
-            <p className="text-base font-semibold text-gray-900">All Set!</p>
-            <p className="mt-1 text-sm text-gray-500">Redirecting to your dashboard...</p>
+            <p className="text-base font-semibold text-gray-900">{t("confirmTitle")}</p>
+            <p className="mt-1 text-sm text-gray-500">{t("confirmMessage")}</p>
           </div>
         </>
       )}
