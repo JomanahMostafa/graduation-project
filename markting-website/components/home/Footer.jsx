@@ -50,7 +50,7 @@ export default function Footer({ footer }) {
                 href="#top"
                 className="inline-block text-lg font-bold tracking-tight text-gray-900 transition-colors hover:text-primary"
               >
-                Lumiere
+                You-Inn
               </Link>
             </motion.div>
             <motion.p

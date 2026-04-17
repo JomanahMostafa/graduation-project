@@ -15,7 +15,7 @@
   },
   "login": {
     "title": "Welcome back",
-    "subtitle": "Sign in to your Lumiere PMS account",
+    "subtitle": "Sign in to your You-Inn account",
     "email": "Email Address",
     "emailPlaceholder": "you@hotel.com",
     "password": "Password",
@@ -44,7 +44,7 @@
     "valuesTitle": "What We Stand For",
     "valuesSubtitle": "Six principles that guide every product decision and customer interaction.",
     "ctaTitle": "Ready to see it in action?",
-    "ctaSubtitle": "Join thousands of hoteliers already running smarter with Lumiere PMS.",
+    "ctaSubtitle": "Join thousands of hoteliers already running smarter with You-Inn.",
     "ctaPrimary": "Request a Demo",
     "ctaSecondary": "Contact Sales"
   },
@@ -66,16 +66,16 @@
     "formSuccess": "Message sent! We'll get back to you within 24 hours.",
     "formError": "Something went wrong. Please try again.",
     "salesTitle": "Sales",
-    "salesEmail": "sales@lumierepms.com",
+    "salesEmail": "sales@youinn.com",
     "salesDesc": "For pricing enquiries, demos, and enterprise packages.",
     "supportTitle": "Support",
-    "supportEmail": "support@lumierepms.com",
+    "supportEmail": "support@youinn.com",
     "supportDesc": "24/7 technical support for active customers.",
     "partnersTitle": "Partnerships",
-    "partnersEmail": "partners@lumierepms.com",
+    "partnersEmail": "partners@youinn.com",
     "partnersDesc": "Integration requests and technology partnerships.",
     "officeTitle": "Headquarters",
-    "officeAddress": "One Lumiere Plaza, Level 12\nDubai, UAE"
+    "officeAddress": "One Business Bay Tower, Level 12\nDubai, UAE"
   },
   "pricing": {
     "heroBadge": "PRICING",

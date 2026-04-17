@@ -1,7 +1,7 @@
 import ServicesPage from "@/components/services/ServicesPage";
 
 export const metadata = {
-  title: "Services — Lumiere PMS",
+  title: "Services — You-Inn",
   description: "Everything your property needs — front desk, revenue management, housekeeping, and more.",
 };
 

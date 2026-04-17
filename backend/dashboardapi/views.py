@@ -3,6 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.utils import timezone
 from django.db.models import Count, Q
+from django.core.cache import cache
 from rooms.models import Room
 from bookings.models import Booking
 from guests.models import Guest
@@ -10,69 +11,83 @@ from housekeeping.models import Task
 
 
 @api_view(['GET'])
-@permission_classes([])
+@permission_classes([IsAuthenticated])
 def dashboard_stats(request):
     """
-    Dashboard API endpoint that returns hotel statistics
+    Dashboard KPI endpoint. Results are cached per tenant for 5 minutes.
     """
+    tenant = getattr(request, 'tenant', None)
+    tenant_id = tenant.pk if tenant else 'global'
+    cache_key = f'dashboard_kpis_{tenant_id}'
+
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return Response(cached)
+
     today = timezone.now().date()
+
+    # Determine base querysets scoped to tenant
+    def qs(model):
+        if tenant:
+            return model.objects.filter(tenant=tenant)
+        return model.objects.all()
     
     # Room statistics
-    total_rooms = Room.objects.count()
-    occupied_rooms = Room.objects.filter(status='occupied').count()
-    available_rooms = Room.objects.filter(status='available').count()
-    cleaning_rooms = Room.objects.filter(status='cleaning').count()
-    maintenance_rooms = Room.objects.filter(status='maintenance').count()
+    total_rooms = qs(Room).count()
+    occupied_rooms = qs(Room).filter(status='occupied').count()
+    available_rooms = qs(Room).filter(status='available').count()
+    cleaning_rooms = qs(Room).filter(status='cleaning').count()
+    maintenance_rooms = qs(Room).filter(status='maintenance').count()
     
     # Guest statistics
-    active_guests = Booking.objects.filter(
+    active_guests = qs(Booking).filter(
         status='checked_in',
         check_in__lte=today,
         check_out__gte=today
     ).count()
     
     # Today's check-ins and check-outs
-    todays_checkins = Booking.objects.filter(
+    todays_checkins = qs(Booking).filter(
         check_in=today,
         status__in=['confirmed', 'checked_in']
     ).count()
     
-    todays_checkouts = Booking.objects.filter(
+    todays_checkouts = qs(Booking).filter(
         check_out=today,
         status__in=['checked_in', 'checked_out']
     ).count()
     
     # Upcoming arrivals (next 3 days)
-    upcoming_arrivals = Booking.objects.filter(
+    upcoming_arrivals = qs(Booking).filter(
         check_in__range=[today, today + timezone.timedelta(days=3)],
         status='confirmed'
     ).count()
     
     # Housekeeping tasks
-    pending_tasks = Task.objects.filter(status='pending').count()
-    overdue_tasks = Task.objects.filter(
+    pending_tasks = qs(Task).filter(status='pending').count()
+    overdue_tasks = qs(Task).filter(
         due_date__lt=timezone.now(),
         status__in=['pending', 'assigned', 'in_progress']
     ).count()
     
     # Revenue statistics (basic)
-    total_bookings_today = Booking.objects.filter(created_at__date=today).count()
+    total_bookings_today = qs(Booking).filter(created_at__date=today).count()
     total_revenue_today = sum(
         booking.total_price for booking in 
-        Booking.objects.filter(created_at__date=today, status__in=['confirmed', 'checked_in', 'checked_out'])
+        qs(Booking).filter(created_at__date=today, status__in=['confirmed', 'checked_in', 'checked_out'])
     )
     
     # Occupancy rate
     occupancy_rate = (occupied_rooms / total_rooms * 100) if total_rooms > 0 else 0
     
     # Room type breakdown
-    room_types = Room.objects.values('type').annotate(
+    room_types = qs(Room).values('type').annotate(
         total=Count('id'),
         occupied=Count('id', filter=Q(status='occupied')),
         available=Count('id', filter=Q(status='available'))
     )
     
-    return Response({
+    data = {
         'rooms': {
             'total': total_rooms,
             'occupied': occupied_rooms,
@@ -97,4 +112,7 @@ def dashboard_stats(request):
         },
         'room_breakdown': list(room_types),
         'last_updated': timezone.now().isoformat()
-    })
+    }
+
+    cache.set(cache_key, data, timeout=300)  # 5-minute TTL
+    return Response(data)

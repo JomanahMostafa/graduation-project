@@ -1,8 +1,9 @@
 from django.db import models
 from django.core.validators import EmailValidator
+from core.models import TenantAwareModel
 
 
-class Guest(models.Model):
+class Guest(TenantAwareModel):
     """Hotel guest model"""
     
     TITLE_CHOICES = [
@@ -47,10 +48,9 @@ class Guest(models.Model):
         help_text="Guest preferences (JSON format)"
     )
     is_vip = models.BooleanField(default=False, help_text="VIP guest status")
-    blacklisted = models.BooleanField(default=False, help_text="Blacklisted guest")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
+    is_blacklisted = models.BooleanField(default=False, help_text="Blacklisted guest")
+    # created_at / updated_at inherited from TenantAwareModel
+
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
     
@@ -70,3 +70,7 @@ class Guest(models.Model):
         verbose_name = 'Guest'
         verbose_name_plural = 'Guests'
         ordering = ['last_name', 'first_name']
+        indexes = [
+            models.Index(fields=['tenant', 'is_vip'], name='guests_tenant_vip_idx'),
+            models.Index(fields=['tenant', 'is_blacklisted'], name='guests_tenant_blacklist_idx'),
+        ]

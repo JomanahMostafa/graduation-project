@@ -117,7 +117,7 @@ export default function LeadForm() {
           Schedule your personalized tour
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tell us a bit about your property, and we&apos;ll show you how Lumiere
+          Tell us a bit about your property, and we&apos;ll show you how You-Inn
           fits your unique workflow.
         </h2>
         <p className="max-w-2xl text-sm leading-7 text-slate-600">

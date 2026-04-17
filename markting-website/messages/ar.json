@@ -15,7 +15,7 @@
   },
   "login": {
     "title": "مرحباً بعودتك",
-    "subtitle": "سجّل دخولك إلى حساب Lumiere PMS الخاص بك",
+    "subtitle": "سجّل دخولك إلى حساب You-Inn الخاص بك",
     "email": "البريد الإلكتروني",
     "emailPlaceholder": "you@hotel.com",
     "password": "كلمة المرور",
@@ -44,7 +44,7 @@
     "valuesTitle": "ما نؤمن به",
     "valuesSubtitle": "ستة مبادئ توجّه كل قرار في المنتج وكل تفاعل مع عملائنا.",
     "ctaTitle": "هل أنت مستعد لرؤيته في العمل؟",
-    "ctaSubtitle": "انضم إلى آلاف أصحاب الفنادق الذين يديرون عمليات أذكى مع Lumiere PMS.",
+    "ctaSubtitle": "انضم إلى آلاف أصحاب الفنادق الذين يديرون عمليات أذكى مع You-Inn.",
     "ctaPrimary": "طلب عرض تجريبي",
     "ctaSecondary": "تواصل مع المبيعات"
   },
@@ -66,16 +66,16 @@
     "formSuccess": "تم الإرسال! سنرد عليك خلال 24 ساعة.",
     "formError": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
     "salesTitle": "المبيعات",
-    "salesEmail": "sales@lumierepms.com",
+    "salesEmail": "sales@youinn.com",
     "salesDesc": "للاستفسار عن الأسعار والعروض التجريبية والباقات المؤسسية.",
     "supportTitle": "الدعم الفني",
-    "supportEmail": "support@lumierepms.com",
+    "supportEmail": "support@youinn.com",
     "supportDesc": "دعم فني على مدار الساعة للعملاء الحاليين.",
     "partnersTitle": "الشراكات",
-    "partnersEmail": "partners@lumierepms.com",
+    "partnersEmail": "partners@youinn.com",
     "partnersDesc": "طلبات التكامل وشراكات التقنية.",
     "officeTitle": "المقر الرئيسي",
-    "officeAddress": "برج لوميير بلازا، الطابق 12\nدبي، الإمارات العربية المتحدة"
+    "officeAddress": "برج بيزنس باي، الطابق 12\nدبي، الإمارات العربية المتحدة"
   },
   "pricing": {
     "heroBadge": "الأسعار",

@@ -57,13 +57,13 @@ export default function LoginPage() {
 
         {/* Logo */}
         <Link href={localePath(locale, "/")} className="relative z-10 text-xl font-bold text-white">
-          Lumiere <span className="text-blue-200">PMS</span>
+          You-Inn
         </Link>
 
         <div className="relative z-10">
           <blockquote className="mt-8">
             <p className="text-2xl font-semibold leading-relaxed text-white">
-              "Lumiere cut our check-in time by half and boosted our RevPAR by 18% in the first quarter."
+              "You-Inn cut our check-in time by half and boosted our RevPAR by 18% in the first quarter."
             </p>
             <footer className="mt-6">
               <p className="font-semibold text-blue-100">Alexandra Holt</p>
@@ -100,7 +100,7 @@ export default function LoginPage() {
         >
           {/* Mobile logo */}
           <Link href={localePath(locale, "/")} className="mb-10 block text-xl font-bold text-gray-900 lg:hidden">
-            Lumiere <span className="text-primary">PMS</span>
+            You-Inn
           </Link>
 
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">

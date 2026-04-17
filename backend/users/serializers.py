@@ -1,7 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import CustomUser
+# CustomTokenObtainPairSerializer lives in users.tokens (per plan spec)
+from .tokens import CustomTokenObtainPairSerializer  # re-export for convenience
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -112,10 +113,5 @@ class LoginSerializer(serializers.Serializer):
             
             attrs['user'] = user
             return attrs
-        
+
         raise serializers.ValidationError("Must include email and password")
-
-
-class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Custom JWT serializer that uses email instead of username"""
-    username_field = 'email' 

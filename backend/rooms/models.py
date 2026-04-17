@@ -1,8 +1,9 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from core.models import TenantAwareModel
 
 
-class Room(models.Model):
+class Room(TenantAwareModel):
     """Hotel room model"""
     
     ROOM_TYPES = [
@@ -59,9 +60,8 @@ class Room(models.Model):
     has_sea_view = models.BooleanField(default=False)
     wifi_available = models.BooleanField(default=True)
     ac_available = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
+    # created_at / updated_at inherited from TenantAwareModel
+
     def __str__(self):
         return f"Room {self.number} ({self.get_type_display()})"
     
@@ -81,3 +81,6 @@ class Room(models.Model):
         verbose_name = 'Room'
         verbose_name_plural = 'Rooms'
         ordering = ['number']
+        indexes = [
+            models.Index(fields=['tenant', 'status'], name='rooms_tenant_status_idx'),
+        ]

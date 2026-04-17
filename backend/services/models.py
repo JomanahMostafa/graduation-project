@@ -1,8 +1,9 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from core.models import TenantAwareModel
 
 
-class Service(models.Model):
+class Service(TenantAwareModel):
     """Hotel service model - menu-style service items"""
     
     SERVICE_TYPES = [
@@ -53,9 +54,6 @@ class Service(models.Model):
         default=False,
         help_text="Available 24 hours"
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
     def __str__(self):
         return f"{self.name} (${self.price})"
     

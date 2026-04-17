@@ -37,7 +37,7 @@ class GuestListSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'title', 'title_display', 'first_name', 'last_name', 
             'full_name', 'display_name', 'email', 'phone', 'nationality', 
-            'passport_id', 'is_vip', 'blacklisted', 'created_at'
+            'passport_id', 'is_vip', 'is_blacklisted', 'created_at'
         )
 
 

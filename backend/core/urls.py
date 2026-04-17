@@ -23,18 +23,25 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView,
 )
 from users.views import current_user, CustomTokenObtainPairView
+from rest_framework_simplejwt.views import TokenBlacklistView
 
 urlpatterns = [
     # Admin
     path('admin/', admin.site.urls),
     
     # JWT Authentication
-    path('api/auth/token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/auth/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
-    path('api/auth/user/', current_user, name='current_user'),
+    path('api/auth/login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/auth/verify/', TokenVerifyView.as_view(), name='token_verify'),
+    path('api/auth/logout/', TokenBlacklistView.as_view(), name='token_blacklist'),
+    path('api/auth/me/', current_user, name='current_user'),
+    # Legacy aliases kept for backward compatibility
+    path('api/auth/token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair_legacy'),
+    path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh_legacy'),
+    path('api/auth/user/', current_user, name='current_user_legacy'),
     
     # API endpoints
+    path('api/', include('tenants.urls')),
     path('api/', include('dashboardapi.urls')),
     path('api/', include('calendarapp.urls')),
     path('api/', include('rooms.urls')),

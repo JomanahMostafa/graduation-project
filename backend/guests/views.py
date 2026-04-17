@@ -116,7 +116,7 @@ class GuestViewSet(viewsets.ModelViewSet):
     def toggle_blacklist(self, request, pk=None):
         """Toggle blacklist status for a guest"""
         guest = self.get_object()
-        guest.blacklisted = not guest.blacklisted
+        guest.is_blacklisted = not guest.is_blacklisted
         guest.save()
         
         serializer = self.get_serializer(guest)
@@ -130,7 +130,7 @@ class GuestViewSet(viewsets.ModelViewSet):
         
         total_guests = Guest.objects.count()
         vip_guests = Guest.objects.filter(is_vip=True).count()
-        blacklisted_guests = Guest.objects.filter(blacklisted=True).count()
+        blacklisted_guests = Guest.objects.filter(is_blacklisted=True).count()
         
         # Active guests (currently staying)
         active_guests = Guest.objects.filter(

@@ -17,7 +17,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        cairo: ["var(--font-cairo)", "Cairo", "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "0 4px 24px -4px rgba(15, 23, 42, 0.08)",

@@ -20,7 +20,7 @@ const TIMELINE = [
   { year: "2021", en: "Expanded globally — 1,000+ hotels across 32 countries.", ar: "التوسع عالميًا — أكثر من 1,000 فندق في 32 دولة." },
   { year: "2023", en: "Released our AI-powered revenue management and distribution modules.", ar: "إصدار وحدة إدارة الإيرادات والتوزيع المدعومة بالذكاء الاصطناعي." },
   { year: "2025", en: "Reached 5,000 hotels and 10 million bookings processed.", ar: "الوصول إلى 5,000 فندق و10 ملايين حجز معالج." },
-  { year: "2026", en: "Introducing Lumiere v2 — the most powerful PMS ever built.", ar: "إطلاق Lumiere الإصدار الثاني — أقوى نظام إدارة عقارات تم بناؤه على الإطلاق." },
+  { year: "2026", en: "Introducing You-Inn v2 — the most advanced hotel management platform ever built.", ar: "إطلاق You-Inn الإصدار الثاني — أكثر منصة إدارة فنادق تطوراً تم بناؤها على الإطلاق." },
 ];
 
 const TEAM = [

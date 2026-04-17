@@ -13,7 +13,6 @@ function localePath(locale, path) {
 
 /**
  * Global sticky navbar — locale-aware, auth-aware, with EN/AR toggle.
- * showProductSuffix: show blue "PMS" after the word Lumiere.
  */
 export default function Navbar({ showProductSuffix = false }) {
   const t = useTranslations("navbar");
@@ -42,9 +41,6 @@ export default function Navbar({ showProductSuffix = false }) {
   }, [open]);
 
   const pageLinks = [
-    { label: t("platform"), href: localePath(locale, "/#platform") },
-    { label: t("solutions"), href: localePath(locale, "/#solutions") },
-    { label: t("customers"), href: localePath(locale, "/#customers") },
     { label: t("services"), href: localePath(locale, "/services") },
     { label: t("pricing"), href: localePath(locale, "/pricing") },
     { label: t("about"), href: localePath(locale, "/about") },
@@ -69,10 +65,7 @@ export default function Navbar({ showProductSuffix = false }) {
           href={localePath(locale, "/")}
           className="shrink-0 text-lg font-bold tracking-tight text-gray-900 transition-colors hover:text-primary"
         >
-          Lumiere
-          {showProductSuffix ? (
-            <span className="font-bold text-[#0052CC]"> PMS</span>
-          ) : null}
+          You-Inn
         </Link>
 
         <ul className="hidden items-center gap-5 xl:flex">

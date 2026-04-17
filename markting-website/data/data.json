@@ -39,7 +39,7 @@
     }
   ],
   "featuresIntro": {
-    "title": "Why Choose Lumiere PMS?",
+    "title": "Why Choose You-Inn?",
     "subtitle": "Everything your property needs to operate smarter—from the front desk to distribution and guest-facing touchpoints."
   },
   "features": [
@@ -137,7 +137,7 @@
   ],
   "cta": {
     "title": "Ready to Transform Your Property?",
-    "subtitle": "Join thousands of hoteliers who run smarter operations, happier teams, and more profitable portfolios with Lumiere PMS.",
+    "subtitle": "Join thousands of hoteliers who run smarter operations, happier teams, and more profitable portfolios with You-Inn.",
     "primaryCta": "Request a Demo",
     "secondaryCta": "Contact Sales"
   },
@@ -178,7 +178,7 @@
       { "label": "Terms", "href": "#" },
       { "label": "Security", "href": "#" }
     ],
-    "copyright": "© 2026 Lumiere PMS. All rights reserved."
+    "copyright": "© 2026 You-Inn. All rights reserved."
   },
   "navbar": {
     "links": [

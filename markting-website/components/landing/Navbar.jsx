@@ -17,7 +17,7 @@ export default function Navbar() {
           href="#top"
           className="text-xl font-semibold tracking-tight text-slate-950"
         >
-          Lumiere <span className="text-[#0052CC]">PMS</span>
+          You-Inn
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">

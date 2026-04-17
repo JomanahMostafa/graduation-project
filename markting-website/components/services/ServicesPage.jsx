@@ -4,6 +4,10 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
+import {
+  ConciergeBell, TrendingUp, Sparkles, Globe, Heart,
+  BarChart2, CreditCard, Wrench, Plug, Settings,
+} from "lucide-react";
 import Navbar from "@/components/home/Navbar";
 
 function localePath(locale, path) { return `/${locale}${path}`; }
@@ -147,7 +151,14 @@ export default function ServicesPage() {
                     whileHover={{ y: -4 }}
                     className="group flex flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-soft transition-shadow hover:shadow-card"
                   >
-                    <div className="mb-4 text-4xl">{service.icon || "⚙️"}</div>
+                    {(() => {
+                      const Icon = SERVICE_ICONS[service.id] ?? Settings;
+                      return (
+                        <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100">
+                          <Icon className="h-5 w-5 text-gray-600" strokeWidth={1.75} />
+                        </div>
+                      );
+                    })()}
                     <h3 className="text-lg font-bold text-gray-900">{name}</h3>
                     <p className="mt-2 flex-1 text-sm text-gray-500 leading-relaxed">{desc}</p>
                     {service.price && (

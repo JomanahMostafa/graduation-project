@@ -1,11 +1,12 @@
 from django.db import models
 from django.utils import timezone
 from django.contrib.auth import get_user_model
+from core.models import TenantAwareModel
 
 User = get_user_model()
 
 
-class HousekeepingUser(models.Model):
+class HousekeepingUser(TenantAwareModel):
     """Dedicated housekeeping staff model"""
     
     STATUS_CHOICES = [
@@ -61,9 +62,6 @@ class HousekeepingUser(models.Model):
     )
     is_active = models.BooleanField(default=True, help_text="Staff member is active")
     hire_date = models.DateField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
     @property
     def current_tasks_count(self):
         """Get count of current active tasks"""
@@ -97,7 +95,7 @@ class HousekeepingUser(models.Model):
         ordering = ['user__first_name', 'user__last_name']
 
 
-class Task(models.Model):
+class Task(TenantAwareModel):
     """Housekeeping task model"""
     
     TASK_TYPES = [
@@ -230,10 +228,6 @@ class Task(models.Model):
         null=True,
         help_text="After photo"
     )
-    
-    # Timestamps
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
     
     def start_task(self, user=None):
         """Mark task as started"""

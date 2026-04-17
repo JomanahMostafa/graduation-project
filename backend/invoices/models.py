@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MinValueValidator
 from decimal import Decimal
+from core.models import TenantAwareModel
 
 
 class InvoiceItem(models.Model):
@@ -28,7 +29,6 @@ class InvoiceItem(models.Model):
     is_taxable = models.BooleanField(default=True, help_text="Subject to tax")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
     def __str__(self):
         return f"{self.name} (${self.price})"
     
@@ -85,7 +85,7 @@ class BookingInvoiceItem(models.Model):
         ordering = ['-added_at']
 
 
-class Invoice(models.Model):
+class Invoice(TenantAwareModel):
     """Hotel invoice model"""
     
     STATUS_CHOICES = [
@@ -231,9 +231,7 @@ class Invoice(models.Model):
     
     # Timestamps
     paid_at = models.DateTimeField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
+
     def save(self, *args, **kwargs):
         """Override save to generate invoice number and calculate totals"""
         if not self.invoice_number:
@@ -274,27 +272,10 @@ class Invoice(models.Model):
     def generate_invoice_number(self):
         """Generate unique invoice number"""
         from datetime import datetime
-        
-        current_year = datetime.now().year
-        current_month = datetime.now().month
-        
-        # Find the latest invoice for current month
-        latest_invoice = Invoice.objects.filter(
-            created_at__year=current_year,
-            created_at__month=current_month
-        ).order_by('-id').first()
-        
-        if latest_invoice:
-            # Extract number from latest invoice and increment
-            try:
-                last_number = int(latest_invoice.invoice_number.split('-')[-1])
-                next_number = last_number + 1
-            except (ValueError, IndexError):
-                next_number = 1
-        else:
-            next_number = 1
-        
-        return f"INV-{current_year}{current_month:02d}-{next_number:04d}"
+        import uuid
+        current_date = datetime.now().strftime('%Y%m%d')
+        suffix = uuid.uuid4().hex[:4].upper()
+        return f"INV-{current_date}-{suffix}"
     
     @property
     def is_overdue(self):
@@ -337,3 +318,46 @@ class Invoice(models.Model):
         verbose_name = 'Invoice'
         verbose_name_plural = 'Invoices'
         ordering = ['-created_at']
+
+
+class Payment(TenantAwareModel):
+    """Records individual payment transactions against an invoice."""
+
+    PAYMENT_METHODS = [
+        ('cash', 'Cash'),
+        ('credit_card', 'Credit Card'),
+        ('debit_card', 'Debit Card'),
+        ('bank_transfer', 'Bank Transfer'),
+        ('check', 'Check'),
+        ('online', 'Online Payment'),
+        ('corporate', 'Corporate Account'),
+        ('other', 'Other'),
+    ]
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('completed', 'Completed'),
+        ('failed', 'Failed'),
+        ('refunded', 'Refunded'),
+    ]
+
+    invoice = models.ForeignKey(
+        Invoice,
+        on_delete=models.CASCADE,
+        related_name='payments',
+    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS, default='cash')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='completed')
+    reference = models.CharField(max_length=100, blank=True, help_text='Payment reference / transaction ID')
+    notes = models.TextField(blank=True)
+    paid_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Payment {self.pk} — {self.invoice.invoice_number} — ${self.amount}"
+
+    class Meta:
+        db_table = 'invoices_payment'
+        verbose_name = 'Payment'
+        verbose_name_plural = 'Payments'
+        ordering = ['-paid_at']

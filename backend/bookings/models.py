@@ -1,17 +1,24 @@
+import logging
 from django.db import models
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 from datetime import timedelta, time as dt_time
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.utils import timezone
 from decimal import Decimal
 import uuid
-import string
-import random
+from core.models import TenantAwareModel
+
+logger = logging.getLogger(__name__)
 
 
-class Booking(models.Model):
+def generate_booking_reference():
+    """Format: BKG-YYYYMMDD-XXXX (random 4-char suffix)."""
+    today = timezone.now().strftime('%Y%m%d')
+    suffix = uuid.uuid4().hex[:4].upper()
+    return f"BKG-{today}-{suffix}"
+
+
+class Booking(TenantAwareModel):
     """Hotel booking model"""
     
     SOURCE_CHOICES = [
@@ -127,13 +134,12 @@ class Booking(models.Model):
     actual_check_in = models.DateTimeField(blank=True, null=True)
     actual_check_out = models.DateTimeField(blank=True, null=True)
     cancelled_at = models.DateTimeField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
+    # created_at / updated_at inherited from TenantAwareModel
+
     def save(self, *args, **kwargs):
         """Override save to generate booking reference and calculate totals"""
         if not self.booking_reference:
-            self.booking_reference = self.generate_booking_reference()
+                self.booking_reference = generate_booking_reference()
         
         # Calculate nights and total room cost
         if self.check_in and self.check_out:
@@ -182,15 +188,9 @@ class Booking(models.Model):
         return total
     
     def generate_booking_reference(self):
-        """Generate unique booking reference"""
-        import random
-        import string
-        
-        while True:
-            ref = ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
-            if not Booking.objects.filter(booking_reference=ref).exists():
-                return ref
-    
+        """Delegate to module-level function; kept for backward compat."""
+        return generate_booking_reference()
+
     @property
     def nights(self):
         """Calculate number of nights"""
@@ -245,6 +245,11 @@ class Booking(models.Model):
         verbose_name = 'Booking'
         verbose_name_plural = 'Bookings'
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['tenant', 'status'], name='bookings_tenant_status_idx'),
+            models.Index(fields=['tenant', 'check_in'], name='bookings_tenant_checkin_idx'),
+            models.Index(fields=['tenant', 'room'], name='bookings_tenant_room_idx'),
+        ]
         
         # Ensure no overlapping bookings for the same room
         constraints = [

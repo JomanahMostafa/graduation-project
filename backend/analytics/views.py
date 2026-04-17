@@ -7,6 +7,8 @@ from django.db.models import Sum, Count, Q, F
 from django.db.models.functions import TruncDay, TruncMonth, TruncYear
 from datetime import datetime, timedelta
 from decimal import Decimal
+from django.http import HttpResponse
+import csv
 from bookings.models import Booking
 from services.models import BookingService, ServiceItem
 from invoices.models import Invoice, BookingInvoiceItem
@@ -486,3 +488,89 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
             'top_services': formatted_services,
             'top_items': formatted_items
         })
+
+    @action(detail=False, methods=['get'], url_path='occupancy')
+    def occupancy(self, request):
+        """
+        Return occupancy rate per day for the requested date range.
+        Query params: start_date (YYYY-MM-DD), end_date (YYYY-MM-DD)
+        Defaults to the last 30 days.
+        """
+        tenant = getattr(request, 'tenant', None)
+
+        try:
+            end_date = datetime.strptime(
+                request.query_params.get('end_date', timezone.now().date().isoformat()),
+                '%Y-%m-%d'
+            ).date()
+            start_date = datetime.strptime(
+                request.query_params.get('start_date', (end_date - timedelta(days=29)).isoformat()),
+                '%Y-%m-%d'
+            ).date()
+        except ValueError:
+            return Response({'error': 'Invalid date format. Use YYYY-MM-DD.'}, status=400)
+
+        room_qs = Room.objects.filter(tenant=tenant) if tenant else Room.objects.all()
+        total_rooms = room_qs.count()
+
+        results = []
+        current = start_date
+        booking_qs = Booking.objects.filter(tenant=tenant) if tenant else Booking.objects.all()
+
+        while current <= end_date:
+            occupied = booking_qs.filter(
+                status__in=['confirmed', 'checked_in', 'checked_out'],
+                check_in__lte=current,
+                check_out__gt=current,
+            ).count()
+            rate = round(occupied / total_rooms * 100, 2) if total_rooms > 0 else 0
+            results.append({'date': current.isoformat(), 'occupied': occupied, 'occupancy_rate': rate})
+            current += timedelta(days=1)
+
+        return Response({'start_date': start_date, 'end_date': end_date, 'total_rooms': total_rooms, 'data': results})
+
+    @action(detail=False, methods=['get'], url_path='export-csv')
+    def export_csv(self, request):
+        """
+        Export revenue summary as CSV.
+        Query params: start_date, end_date (YYYY-MM-DD). Defaults to last 30 days.
+        """
+        tenant = getattr(request, 'tenant', None)
+
+        try:
+            end_date = datetime.strptime(
+                request.query_params.get('end_date', timezone.now().date().isoformat()),
+                '%Y-%m-%d'
+            ).date()
+            start_date = datetime.strptime(
+                request.query_params.get('start_date', (end_date - timedelta(days=29)).isoformat()),
+                '%Y-%m-%d'
+            ).date()
+        except ValueError:
+            return Response({'error': 'Invalid date format. Use YYYY-MM-DD.'}, status=400)
+
+        booking_qs = Booking.objects.filter(tenant=tenant) if tenant else Booking.objects.all()
+        bookings = booking_qs.filter(
+            check_in__range=[start_date, end_date],
+            status__in=['confirmed', 'checked_in', 'checked_out'],
+        ).select_related('guest', 'room').order_by('check_in')
+
+        response = HttpResponse(content_type='text/csv')
+        response['Content-Disposition'] = (
+            f'attachment; filename="revenue_{start_date}_{end_date}.csv"'
+        )
+
+        writer = csv.writer(response)
+        writer.writerow(['Booking Reference', 'Guest', 'Room', 'Check-in', 'Check-out', 'Total Price', 'Status'])
+        for b in bookings:
+            writer.writerow([
+                b.booking_reference,
+                b.guest.full_name if b.guest else '',
+                b.room.number if b.room else '',
+                b.check_in,
+                b.check_out,
+                b.total_price,
+                b.status,
+            ])
+
+        return response

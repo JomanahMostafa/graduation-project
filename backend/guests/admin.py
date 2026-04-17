@@ -5,8 +5,8 @@ from .models import Guest
 
 @admin.register(Guest)
 class GuestAdmin(ModelAdmin):
-    list_display = ('full_name', 'email', 'phone', 'nationality', 'passport_id', 'is_vip', 'blacklisted')
-    list_filter = ('nationality', 'is_vip', 'blacklisted', 'created_at')
+    list_display = ('full_name', 'email', 'phone', 'nationality', 'passport_id', 'is_vip', 'is_blacklisted')
+    list_filter = ('nationality', 'is_vip', 'is_blacklisted', 'created_at')
     search_fields = ('first_name', 'last_name', 'email', 'phone', 'passport_id')
     ordering = ('last_name', 'first_name')
     
@@ -25,7 +25,7 @@ class GuestAdmin(ModelAdmin):
             'classes': ('collapse',)
         }),
         ('Guest Status', {
-            'fields': ('is_vip', 'blacklisted', 'preferences', 'notes')
+            'fields': ('is_vip', 'is_blacklisted', 'preferences', 'notes')
         }),
         ('Timestamps', {
             'fields': ('created_at', 'updated_at'),

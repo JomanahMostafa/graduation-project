@@ -21,7 +21,7 @@ export default function ThankYouFooter() {
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
           >
-            <p className="text-base font-bold tracking-tight text-gray-900">Lumiere Hospitality Systems</p>
+            <p className="text-base font-bold tracking-tight text-gray-900">You-Inn</p>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-600">
               Elevating guest experiences through intelligent property management automation.
             </p>
@@ -52,7 +52,7 @@ export default function ThankYouFooter() {
           viewport={{ once: true }}
           transition={{ delay: 0.15, duration: 0.4 }}
         >
-          © 2026 Lumiere Hospitality Systems. All rights reserved.
+          © 2026 You-Inn. All rights reserved.
         </motion.p>
       </div>
     </footer>

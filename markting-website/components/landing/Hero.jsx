@@ -43,7 +43,7 @@ export default function Hero() {
             The digital concierge experience
           </span>
           <h1 className="mt-8 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-            See how <span className="text-slate-950">Lumiere</span> transforms
+            See how <span className="text-slate-950">You-Inn</span> transforms
             your <span className="text-[#0052CC]">hotel operations</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">

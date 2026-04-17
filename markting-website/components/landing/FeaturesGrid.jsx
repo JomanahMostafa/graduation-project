@@ -82,7 +82,7 @@ export default function FeaturesGrid() {
             Customer story
           </p>
           <h3 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            “Lumiere didn’t just organize our bookings; it transformed our guest
+            "You-Inn didn't just organize our bookings; it transformed our guest
             experience.”
           </h3>
           <p className="mt-4 text-sm leading-7 text-slate-200/90">

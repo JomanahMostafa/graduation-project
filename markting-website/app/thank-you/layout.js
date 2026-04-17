@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Thank You — Lumiere PMS",
+  title: "Thank You — You-Inn",
   description:
     "Your demo request was received. Our team will contact you within 24 hours.",
 };
