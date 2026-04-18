@@ -42,7 +42,9 @@ function LocaleNavbar({ showProductSuffix }) {
   useEffect(() => {
     if (open) document.body.style.overflow = "hidden";
     else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   const pageLinks = [
@@ -115,9 +117,13 @@ function LocaleNavbar({ showProductSuffix }) {
             </Link>
           )}
 
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.98 }} className="hidden sm:block">
+          <motion.div
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.98 }}
+            className="hidden sm:block"
+          >
             <Link
-              href={localePath(locale, "/signup")}
+              href={localePath(locale, "/landing")}
               className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-shadow hover:shadow-lg hover:shadow-primary/30"
             >
               {t("startTrial")}
@@ -132,11 +138,27 @@ function LocaleNavbar({ showProductSuffix }) {
             onClick={() => setOpen((v) => !v)}
           >
             <span className="sr-only">Menu</span>
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden
+            >
               {open ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>
@@ -173,7 +195,10 @@ function LocaleNavbar({ showProductSuffix }) {
                 </Link>
                 {isAuthenticated ? (
                   <button
-                    onClick={() => { handleLogout(); setOpen(false); }}
+                    onClick={() => {
+                      handleLogout();
+                      setOpen(false);
+                    }}
                     className="block w-full text-start rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                   >
                     {t("logout")}
@@ -188,7 +213,7 @@ function LocaleNavbar({ showProductSuffix }) {
                   </Link>
                 )}
                 <Link
-                  href={localePath(locale, "/signup")}
+                  href={localePath(locale, "/landing")}
                   className="mt-1 block rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-white"
                   onClick={() => setOpen(false)}
                 >
@@ -217,7 +242,9 @@ function FallbackNavbar({ navbar, homeHashPrefix = false }) {
   useEffect(() => {
     if (open) document.body.style.overflow = "hidden";
     else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   const pageLinks = navbar?.links ?? [];
@@ -260,7 +287,11 @@ function FallbackNavbar({ navbar, homeHashPrefix = false }) {
           >
             {loginLabel}
           </Link>
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.98 }} className="hidden sm:block">
+          <motion.div
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.98 }}
+            className="hidden sm:block"
+          >
             <Link
               href="/signup"
               className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-shadow hover:shadow-lg hover:shadow-primary/30"
@@ -276,11 +307,27 @@ function FallbackNavbar({ navbar, homeHashPrefix = false }) {
             onClick={() => setOpen((v) => !v)}
           >
             <span className="sr-only">Menu</span>
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden
+            >
               {open ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>
@@ -331,7 +378,11 @@ function FallbackNavbar({ navbar, homeHashPrefix = false }) {
   );
 }
 
-export default function Navbar({ showProductSuffix = false, navbar, homeHashPrefix = false }) {
+export default function Navbar({
+  showProductSuffix = false,
+  navbar,
+  homeHashPrefix = false,
+}) {
   if (navbar) {
     return <FallbackNavbar navbar={navbar} homeHashPrefix={homeHashPrefix} />;
   }

@@ -157,8 +157,6 @@
       {
         "heading": "Company",
         "links": [
-          { "label": "About", "href": "/about" },
-          { "label": "Contact", "href": "/contact" },
           { "label": "Privacy Policy", "href": "/privacy" },
           { "label": "Terms of Service", "href": "/terms" }
         ]
@@ -166,7 +164,7 @@
       {
         "heading": "Get Started",
         "links": [
-          { "label": "Start Free Trial", "href": "/signup" },
+          { "label": "Start Free Trial", "href": "/landing" },
           { "label": "Choose a Plan", "href": "/pricing" },
           { "label": "Login", "href": "/login" }
         ]

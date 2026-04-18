@@ -26,7 +26,7 @@
     "submitting": "Signing in...",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
-    "contactSales": "Contact sales",
+    "contactSales": "Sign Up",
     "errorInvalid": "Invalid email or password. Please try again.",
     "errorGeneral": "Something went wrong. Please try again.",
     "trustLine": "Trusted by 5,000+ hotels worldwide"
@@ -60,7 +60,13 @@
     "formEmail": "Email Address",
     "formEmailPlaceholder": "you@hotel.com",
     "formSubject": "Subject",
-    "formSubjectOptions": ["General Enquiry", "Sales & Pricing", "Technical Support", "Partnership", "Press & Media"],
+    "formSubjectOptions": [
+      "General Enquiry",
+      "Sales & Pricing",
+      "Technical Support",
+      "Partnership",
+      "Press & Media"
+    ],
     "formMessage": "Message",
     "formMessagePlaceholder": "Tell us a bit more so we can help you faster...",
     "formSubmit": "Send Message",

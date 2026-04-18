@@ -185,14 +185,6 @@
         "heading": "الشركة",
         "links": [
           {
-            "label": "من نحن",
-            "href": "/about"
-          },
-          {
-            "label": "تواصل معنا",
-            "href": "/contact"
-          },
-          {
             "label": "سياسة الخصوصية",
             "href": "/privacy"
           },

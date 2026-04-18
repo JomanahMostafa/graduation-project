@@ -186,7 +186,7 @@ export default function Hero({ hero, partnerLogos, heroHighlights }) {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
               <Link
                 id="demo"
-                href="/signup"
+                href="/landing"
                 className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-shadow hover:shadow-xl hover:shadow-primary/35"
               >
                 {hero.primaryCta}
@@ -203,10 +203,7 @@ export default function Hero({ hero, partnerLogos, heroHighlights }) {
           </motion.div>
 
           {hero.trustLine && (
-            <motion.p
-              variants={item}
-              className="mt-3 text-sm text-gray-500"
-            >
+            <motion.p variants={item} className="mt-3 text-sm text-gray-500">
               {hero.trustLine}
             </motion.p>
           )}

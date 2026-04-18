@@ -33,7 +33,10 @@ export default function LoginPage() {
   async function handleSubmit(evt) {
     evt.preventDefault();
     const e = validate();
-    if (Object.keys(e).length) { setErrors(e); return; }
+    if (Object.keys(e).length) {
+      setErrors(e);
+      return;
+    }
     setErrors({});
     setServerError("");
     setSubmitting(true);
@@ -50,31 +53,45 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen">
       {/* Left branding panel */}
-      <div className="relative hidden flex-col justify-between bg-gradient-to-br from-primary via-primary to-[#1E40AF] px-12 py-16 lg:flex lg:w-[45%]">
+      <div
+        className="relative hidden flex-col justify-between bg-cover bg-center bg-no-repeat px-12 py-16 lg:flex lg:w-[45%]"
+        style={{ backgroundImage: "url('/images/login.png')" }}
+      >
+        {/* Background overlay with gradient */}
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-500/30 to-blue-500/10"></div>
         {/* Decorative blobs */}
         <div className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" />
 
         {/* Logo */}
-        <Link href={localePath(locale, "/")} className="relative z-10 text-xl font-bold text-white">
+        <Link
+          href={localePath(locale, "/")}
+          className="relative z-10 text-xl font-bold text-white"
+        >
           You-Inn
         </Link>
 
         <div className="relative z-10">
           <blockquote className="mt-8">
             <p className="text-2xl font-semibold leading-relaxed text-white">
-              &quot;You-Inn cut our check-in time by half and boosted our RevPAR by 18% in the first quarter.&quot;
+              &quot;You-Inn cut our check-in time by half and boosted our RevPAR
+              by 18% in the first quarter.&quot;
             </p>
             <footer className="mt-6">
               <p className="font-semibold text-blue-100">Alexandra Holt</p>
-              <p className="text-sm text-blue-200">GM · The Meridian Collection, Dubai</p>
+              <p className="text-sm text-blue-200">
+                GM · The Meridian Collection, Dubai
+              </p>
             </footer>
           </blockquote>
 
           <div className="mt-12 flex gap-8">
             {[
               { value: "5k+", label: locale === "ar" ? "فندق" : "Hotels" },
-              { value: "99.9%", label: locale === "ar" ? "وقت التشغيل" : "Uptime" },
+              {
+                value: "99.9%",
+                label: locale === "ar" ? "وقت التشغيل" : "Uptime",
+              },
               { value: "24/7", label: locale === "ar" ? "الدعم" : "Support" },
             ].map((s) => (
               <div key={s.label}>
@@ -85,13 +102,11 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-blue-300">
-          {t("trustLine")}
-        </p>
+        <p className="relative z-10 text-xs text-blue-300">{t("trustLine")}</p>
       </div>
 
       {/* Right form panel */}
-      <div className="flex flex-1 items-center justify-center px-6 py-16 sm:px-10 lg:px-16">
+      <div className="flex flex-1 items-center justify-center px-6 py-16 sm:px-10 lg:px-16 bg-white/80 backdrop-blur-sm">
         <motion.div
           className="w-full max-w-md"
           initial={{ opacity: 0, y: 20 }}
@@ -99,7 +114,10 @@ export default function LoginPage() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* Mobile logo */}
-          <Link href={localePath(locale, "/")} className="mb-10 block text-xl font-bold text-gray-900 lg:hidden">
+          <Link
+            href={localePath(locale, "/")}
+            className="mb-10 block text-xl font-bold text-gray-900 lg:hidden"
+          >
             You-Inn
           </Link>
 
@@ -111,7 +129,10 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-5">
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-1.5">
+              <label
+                htmlFor="email"
+                className="block text-sm font-semibold text-gray-700 mb-1.5"
+              >
                 {t("email")}
               </label>
               <input
@@ -120,7 +141,9 @@ export default function LoginPage() {
                 autoComplete="email"
                 placeholder={t("emailPlaceholder")}
                 value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, email: e.target.value }))
+                }
                 className={`w-full rounded-xl border px-4 py-3 text-sm text-gray-900 outline-none transition focus:ring-2 focus:ring-primary/30 ${
                   errors.email
                     ? "border-rose-400 bg-rose-50"
@@ -131,21 +154,21 @@ export default function LoginPage() {
 
             {/* Password */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="password" className="block text-sm font-semibold text-gray-700">
-                  {t("password")}
-                </label>
-                <button type="button" className="text-xs text-primary hover:underline">
-                  {t("forgotPassword")}
-                </button>
-              </div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-semibold text-gray-700 mb-1.5"
+              >
+                {t("password")}
+              </label>
               <input
                 id="password"
                 type="password"
                 autoComplete="current-password"
                 placeholder={t("passwordPlaceholder")}
                 value={form.password}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, password: e.target.value }))
+                }
                 className={`w-full rounded-xl border px-4 py-3 text-sm text-gray-900 outline-none transition focus:ring-2 focus:ring-primary/30 ${
                   errors.password
                     ? "border-rose-400 bg-rose-50"
@@ -175,9 +198,24 @@ export default function LoginPage() {
             >
               {submitting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                  <svg
+                    className="h-4 w-4 animate-spin"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    />
                   </svg>
                   {t("submitting")}
                 </span>
@@ -189,7 +227,10 @@ export default function LoginPage() {
 
           <p className="mt-8 text-center text-sm text-gray-500">
             {t("noAccount")}{" "}
-            <Link href={localePath(locale, "/landing")} className="font-semibold text-primary hover:underline">
+            <Link
+              href={localePath(locale, "/signup")}
+              className="font-semibold text-primary hover:underline"
+            >
               {t("contactSales")}
             </Link>
           </p>
