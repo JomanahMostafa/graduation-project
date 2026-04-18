@@ -60,7 +60,13 @@
     "formEmail": "Email Address",
     "formEmailPlaceholder": "you@hotel.com",
     "formSubject": "Subject",
-    "formSubjectOptions": ["General Enquiry", "Sales & Pricing", "Technical Support", "Partnership", "Press & Media"],
+    "formSubjectOptions": [
+      "General Enquiry",
+      "Sales & Pricing",
+      "Technical Support",
+      "Partnership",
+      "Press & Media"
+    ],
     "formMessage": "Message",
     "formMessagePlaceholder": "Tell us a bit more so we can help you faster...",
     "formSubmit": "Send Message",
@@ -81,9 +87,9 @@
   },
   "pricing": {
     "heroBadge": "PRICING",
-    "heroTitle": "Simple,",
-    "heroTitleHighlight": "transparent pricing",
-    "heroSubtitle": "No hidden fees. No long-term lock-ins. Scale up or down anytime.",
+    "heroTitle": "Clear Flexible",
+    "heroTitleHighlight": "Pricing",
+    "heroSubtitle": "no hidden fees or long-term commitments, with the freedom to scale whenever",
     "monthly": "Monthly",
     "annual": "Annual",
     "annualDiscount": "Save 20%",
