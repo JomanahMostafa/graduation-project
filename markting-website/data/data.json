@@ -1,20 +1,35 @@
 {
   "hero": {
     "badge": "Hotel PMS SaaS",
-    "title": "Hotel Management That",
-    "titleHighlight": "Actually Works",
-    "subtitle": "The affordable, cloud-based property management system built for small and medium hotels. Set up in hours, not months.",
+    "title": "Smarter",
+    "titleHighlight": "Hotel Management",
+    "subtitle": "Affordable cloud software for small and medium hotels. Easy setup in hours, not months.",
     "primaryCta": "Start Your Free 14-Day Trial",
     "secondaryCta": "See How It Works",
     "trustLine": "No credit card required \u00b7 Cancel anytime \u00b7 Setup in 2 hours",
     "trustedBy": "Trusted by hotels across Egypt and the Middle East"
   },
   "partnerLogos": [
-    { "name": "Cairo", "abbr": "CA" },
-    { "name": "Alex", "abbr": "AX" },
-    { "name": "Hurghada", "abbr": "HG" },
-    { "name": "Sharm", "abbr": "SH" },
-    { "name": "Luxor", "abbr": "LX" }
+    {
+      "name": "Cairo",
+      "abbr": "CA"
+    },
+    {
+      "name": "Alex",
+      "abbr": "AX"
+    },
+    {
+      "name": "Hurghada",
+      "abbr": "HG"
+    },
+    {
+      "name": "Sharm",
+      "abbr": "SH"
+    },
+    {
+      "name": "Luxor",
+      "abbr": "LX"
+    }
   ],
   "heroHighlights": [
     {
@@ -88,7 +103,7 @@
       "title": "Bookings & Front Desk",
       "subtitle": "Your complete reservation command center",
       "description": "Manage every booking from confirmation to checkout. Automatic status updates, booking references in BKG-YYYYMMDD format, special requests, and a visual calendar give your front desk team full visibility.",
-      "imagePath": "/images/operations-pms.png",
+      "imagePath": "/images/Booking.jpg",
       "isReversed": false
     },
     {
@@ -97,7 +112,7 @@
       "title": "Housekeeping & Maintenance",
       "subtitle": "Clean rooms, happy guests",
       "description": "The moment a guest checks out, a high-priority cleaning task is automatically created and assigned. Track progress in real time, upload before/after photos, and never miss a room turnaround.",
-      "imagePath": "/images/distribution-channel-manager.png",
+      "imagePath": "/images/Housekeeping.jpg",
       "isReversed": true
     },
     {
@@ -106,7 +121,7 @@
       "title": "Invoicing & Payments",
       "subtitle": "Zero missed charges, every time",
       "description": "Every booking auto-generates a draft invoice. Room charges, services, minibar, and additional items all flow in automatically. Support for cash, card, bank transfer, and corporate accounts.",
-      "imagePath": "/images/guest-experience.png",
+      "imagePath": "/images/Invoicing.jpg",
       "isReversed": false
     }
   ],
@@ -148,31 +163,64 @@
       {
         "heading": "Product",
         "links": [
-          { "label": "Features", "href": "/#features" },
-          { "label": "Pricing", "href": "/pricing" },
-          { "label": "About", "href": "/about" },
-          { "label": "Contact", "href": "/contact" }
+          {
+            "label": "Features",
+            "href": "/#features"
+          },
+          {
+            "label": "Pricing",
+            "href": "/pricing"
+          },
+          {
+            "label": "About",
+            "href": "/about"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
         ]
       },
       {
         "heading": "Company",
         "links": [
-          { "label": "Privacy Policy", "href": "/privacy" },
-          { "label": "Terms of Service", "href": "/terms" }
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Terms of Service",
+            "href": "/terms"
+          }
         ]
       },
       {
         "heading": "Get Started",
         "links": [
-          { "label": "Start Free Trial", "href": "/landing" },
-          { "label": "Choose a Plan", "href": "/pricing" },
-          { "label": "Login", "href": "/login" }
+          {
+            "label": "Start Free Trial",
+            "href": "/landing"
+          },
+          {
+            "label": "Choose a Plan",
+            "href": "/pricing"
+          },
+          {
+            "label": "Login",
+            "href": "/login"
+          }
         ]
       }
     ],
     "legal": [
-      { "label": "Privacy", "href": "/privacy" },
-      { "label": "Terms", "href": "/terms" }
+      {
+        "label": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms"
+      }
     ],
     "copyright": "\u00a9 2025 SSAS PMS \u2014 Egyptian E-Learning University. All rights reserved."
   }

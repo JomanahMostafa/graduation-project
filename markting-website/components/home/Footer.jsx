@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations, useLocale } from "next-intl";
 import CommonFooter from "@/components/common/Footer";
 
 const footerReveal = {
@@ -33,6 +34,10 @@ const linkItem = {
 
 export default function Footer({ footer }) {
   const [openModal, setOpenModal] = useState(null);
+  const t = useTranslations("legal");
+  const locale = useLocale();
+  const isAr = locale === "ar";
+  const linkAlign = isAr ? "text-right" : "text-left";
 
   const handleLegalClick = (id) => {
     setOpenModal(id);
@@ -126,7 +131,7 @@ export default function Footer({ footer }) {
             {footer?.columns?.map((col, colIndex) => (
               <motion.div key={col.heading} variants={fadeUp} custom={colIndex}>
                 <motion.h3
-                  className="text-sm font-semibold text-gray-900"
+                  className={`text-sm font-semibold text-gray-900 ${linkAlign}`}
                   initial={{ opacity: 0, y: 6 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -136,15 +141,12 @@ export default function Footer({ footer }) {
                 </motion.h3>
                 <ul className="mt-4 space-y-2">
                   {col.links.map((l, i) => {
-                    const isLegal =
-                      l.label === "Privacy Policy" ||
-                      l.label === "Terms of Service";
-                    const modalId =
-                      l.label === "Privacy Policy"
-                        ? "privacy"
-                        : l.label === "Terms of Service"
-                          ? "terms"
-                          : null;
+                    const isLegal = l.href === "/privacy" || l.href === "/terms";
+                    const modalId = l.href === "/privacy"
+                      ? "privacy"
+                      : l.href === "/terms"
+                        ? "terms"
+                        : null;
 
                     return (
                       <motion.li
@@ -166,22 +168,16 @@ export default function Footer({ footer }) {
                           {isLegal ? (
                             <button
                               onClick={() => handleLegalClick(modalId)}
-                              className="group inline-flex items-center gap-2 text-sm text-gray-600 cursor-pointer"
+                              className={`group block w-full text-sm text-gray-600 ${linkAlign} cursor-pointer`}
                             >
-                              <span className="inline-block h-px w-0 bg-primary transition-all duration-300 group-hover:w-3" />
-                              <span className="transition-colors group-hover:text-gray-900">
-                                {l.label}
-                              </span>
+                              {l.label}
                             </button>
                           ) : (
                             <Link
                               href={l.href}
-                              className="group inline-flex items-center gap-2 text-sm text-gray-600"
+                              className={`group block w-full text-sm text-gray-600 ${linkAlign}`}
                             >
-                              <span className="inline-block h-px w-0 bg-primary transition-all duration-300 group-hover:w-3" />
-                              <span className="transition-colors group-hover:text-gray-900">
-                                {l.label}
-                              </span>
+                              {l.label}
                             </Link>
                           )}
                         </motion.div>
@@ -242,7 +238,7 @@ export default function Footer({ footer }) {
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">
-                  Privacy Policy
+                  {t("privacyPolicy")}
                 </h2>
                 <button
                   onClick={() => setOpenModal(null)}
@@ -253,63 +249,39 @@ export default function Footer({ footer }) {
               </div>
               <div className="space-y-4 text-gray-700 text-sm leading-relaxed">
                 <p>
-                  <strong>Last Updated: April 18, 2026</strong>
+                  <strong>{t("lastUpdated")}</strong>
                 </p>
-                <p>
-                  You-Inn ("we," "us," or "our") operates the You-Inn property
-                  management system. This page informs you of our policies
-                  regarding the collection, use, and disclosure of personal data
-                  when you use our service.
-                </p>
+                <p>{t("privacyIntro")}</p>
                 <h3 className="mt-6 font-semibold text-gray-900">
-                  1. Information Collection and Use
+                  {t("informationCollectionTitle")}
                 </h3>
-                <p>
-                  We collect several different types of information for various
-                  purposes to provide and improve our service to you.
-                </p>
+                <p>{t("informationCollectionText")}</p>
                 <h3 className="font-semibold text-gray-900">
-                  2. Types of Data Collected
+                  {t("typesOfDataTitle")}
                 </h3>
                 <ul className="list-disc pl-5 space-y-2">
-                  <li>
-                    Personal Data: Email address, name, phone number, address,
-                    etc.
-                  </li>
-                  <li>
-                    Usage Data: Browser type, IP address, pages visited, time
-                    and date of visits.
-                  </li>
-                  <li>
-                    Cookies and Tracking: We use cookies to track activity on
-                    our service.
-                  </li>
+                  <li>{t("personalData")}</li>
+                  <li>{t("usageData")}</li>
+                  <li>{t("cookiesTracking")}</li>
                 </ul>
-                <h3 className="font-semibold text-gray-900">3. Use of Data</h3>
-                <p>
-                  You-Inn uses the collected data for various purposes including
-                  providing services, improving services, analyzing usage,
-                  detecting fraud, and communicating with you.
-                </p>
                 <h3 className="font-semibold text-gray-900">
-                  4. Security of Data
+                  {t("useOfDataTitle")}
                 </h3>
-                <p>
-                  We implement appropriate security measures to protect your
-                  personal data. However, no method of transmission over the
-                  Internet or electronic storage is 100% secure.
-                </p>
-                <h3 className="font-semibold text-gray-900">5. Contact Us</h3>
-                <p>
-                  If you have any questions about this Privacy Policy, please
-                  contact us at privacy@you-inn.com.
-                </p>
+                <p>{t("useOfDataText")}</p>
+                <h3 className="font-semibold text-gray-900">
+                  {t("securityTitle")}
+                </h3>
+                <p>{t("securityText")}</p>
+                <h3 className="font-semibold text-gray-900">
+                  {t("contactUsTitle")}
+                </h3>
+                <p>{t("contactUsText")}</p>
               </div>
               <button
                 onClick={() => setOpenModal(null)}
                 className="mt-6 w-full rounded-lg bg-primary px-4 py-2 text-white font-semibold hover:bg-primary/90"
               >
-                Close
+                {t("close")}
               </button>
             </motion.div>
           </motion.div>
@@ -335,7 +307,7 @@ export default function Footer({ footer }) {
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">
-                  Terms of Service
+                  {t("termsOfService")}
                 </h2>
                 <button
                   onClick={() => setOpenModal(null)}
@@ -346,64 +318,39 @@ export default function Footer({ footer }) {
               </div>
               <div className="space-y-4 text-gray-700 text-sm leading-relaxed">
                 <p>
-                  <strong>Last Updated: April 18, 2026</strong>
+                  <strong>{t("lastUpdated")}</strong>
                 </p>
-                <p>
-                  Welcome to You-Inn. These Terms of Service ("Terms") govern
-                  your use of our website and services. By accessing and using
-                  You-Inn, you accept and agree to be bound by and comply with
-                  these Terms.
-                </p>
+                <p>{t("termsIntro")}</p>
                 <h3 className="mt-6 font-semibold text-gray-900">
-                  1. Use License
+                  {t("useLicenseTitle")}
                 </h3>
-                <p>
-                  Permission is granted to temporarily download one copy of the
-                  materials (information or software) on You-Inn for personal,
-                  non-commercial transitory viewing only.
-                </p>
-                <h3 className="font-semibold text-gray-900">2. Disclaimer</h3>
-                <p>
-                  The materials on You-Inn are provided on an 'as is' basis.
-                  You-Inn makes no warranties, expressed or implied, and hereby
-                  disclaims and negates all other warranties.
-                </p>
-                <h3 className="font-semibold text-gray-900">3. Limitations</h3>
-                <p>
-                  In no event shall You-Inn or its suppliers be liable for any
-                  damages (including, without limitation, damages for loss of
-                  data or profit, or due to business interruption).
-                </p>
+                <p>{t("useLicenseText")}</p>
                 <h3 className="font-semibold text-gray-900">
-                  4. Accuracy of Materials
+                  {t("disclaimerTitle")}
                 </h3>
-                <p>
-                  The materials appearing on You-Inn could include technical,
-                  typographical, or photographic errors. You-Inn does not
-                  warrant that any of the materials on our website are accurate
-                  or complete.
-                </p>
-                <h3 className="font-semibold text-gray-900">5. Links</h3>
-                <p>
-                  You-Inn has not reviewed all of the sites linked to its
-                  website and is not responsible for the contents of any such
-                  linked site. The inclusion of any link does not imply
-                  endorsement by You-Inn of the site.
-                </p>
+                <p>{t("disclaimerText")}</p>
                 <h3 className="font-semibold text-gray-900">
-                  6. Modifications
+                  {t("limitationsTitle")}
                 </h3>
-                <p>
-                  You-Inn may revise these Terms of Service at any time without
-                  notice. By using this website, you are agreeing to be bound by
-                  the then current version of these Terms of Service.
-                </p>
+                <p>{t("limitationsText")}</p>
+                <h3 className="font-semibold text-gray-900">
+                  {t("accuracyTitle")}
+                </h3>
+                <p>{t("accuracyText")}</p>
+                <h3 className="font-semibold text-gray-900">
+                  {t("linksTitle")}
+                </h3>
+                <p>{t("linksText")}</p>
+                <h3 className="font-semibold text-gray-900">
+                  {t("modificationsTitle")}
+                </h3>
+                <p>{t("modificationsText")}</p>
               </div>
               <button
                 onClick={() => setOpenModal(null)}
                 className="mt-6 w-full rounded-lg bg-primary px-4 py-2 text-white font-semibold hover:bg-primary/90"
               >
-                Close
+                {t("close")}
               </button>
             </motion.div>
           </motion.div>

@@ -157,10 +157,13 @@ export default function PricingPage() {
                 variants={fadeUp}
                 className="mt-6 text-5xl font-bold tracking-tight text-gray-900 sm:text-6xl"
               >
-                {t("heroTitle")}{" "}
-                <span className="bg-gradient-to-r from-primary to-sky-500 bg-clip-text text-transparent">
-                  {t("heroTitleHighlight")}
-                </span>
+                {t("heroTitle")}
+                {t("heroTitleHighlight") ? (
+                  <span className="bg-gradient-to-r from-primary to-sky-500 bg-clip-text text-transparent">
+                    {" "}
+                    {t("heroTitleHighlight")}
+                  </span>
+                ) : null}
               </motion.h1>
               <motion.p
                 variants={fadeUp}
@@ -216,11 +219,10 @@ export default function PricingPage() {
                   <motion.div
                     key={plan.key}
                     variants={fadeUp}
-                    className={`relative flex flex-col rounded-2xl p-8 ${
-                      plan.highlight
+                    className={`relative flex flex-col rounded-2xl p-8 ${plan.highlight
                         ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
                         : "border border-gray-200 bg-white shadow-soft"
-                    }`}
+                      }`}
                   >
                     {plan.highlight && (
                       <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
@@ -284,11 +286,10 @@ export default function PricingPage() {
                           locale,
                           `/landing?plan=${plan.key}&billing=${billing}`,
                         )}
-                        className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
-                          plan.highlight
+                        className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${plan.highlight
                             ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
                             : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
-                        }`}
+                          }`}
                       >
                         {plan.key === "enterprise"
                           ? t("contactSales")
