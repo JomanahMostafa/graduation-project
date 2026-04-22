@@ -132,13 +132,26 @@
     "ctaPrimary": "Talk to Sales",
     "ctaSecondary": "Request a Demo"
   },
-  "common": {
-    "loading": "Loading...",
-    "error": "Something went wrong.",
-    "backHome": "Back to Home",
-    "learnMore": "Learn More",
-    "getStarted": "Get Started",
-    "requestDemo": "Request a Demo"
+  "howItWorks": {
+    "badge": "How It Works",
+    "title": "Up and running in",
+    "titleHighlight": "under 2 hours",
+    "subtitle": "No IT teams, no long implementations. Three simple steps and your hotel is live.",
+    "step1": {
+      "number": "01",
+      "title": "Sign Up in Minutes",
+      "description": "Create your account, add your hotel details, and configure staff roles. Our wizard guides you every step of the way."
+    },
+    "step2": {
+      "number": "02",
+      "title": "Set Up Your Rooms",
+      "description": "Add room types, set pricing rules, and import existing reservations via CSV. Most hotels go live within 2 hours."
+    },
+    "step3": {
+      "number": "03",
+      "title": "Start Managing",
+      "description": "Reservations, housekeeping, billing, and reports — all in one dashboard. Your team can start from day one."
+    }
   },
   "legal": {
     "privacyPolicy": "Privacy Policy",

@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 const STEPS = [
   {
     number: "01",
-    title: "Sign Up in Minutes",
-    description:
-      "Create your account, add your hotel details, and configure staff roles. Our wizard guides you every step of the way.",
+    titleKey: "step1.title",
+    descriptionKey: "step1.description",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -18,9 +18,8 @@ const STEPS = [
   },
   {
     number: "02",
-    title: "Set Up Your Rooms",
-    description:
-      "Add room types, set pricing rules, and import existing reservations via CSV. Most hotels go live within 2 hours.",
+    titleKey: "step2.title",
+    descriptionKey: "step2.description",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
         <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -30,9 +29,8 @@ const STEPS = [
   },
   {
     number: "03",
-    title: "Start Managing",
-    description:
-      "Reservations, housekeeping, billing, and reports — all in one dashboard. Your team can start from day one.",
+    titleKey: "step3.title",
+    descriptionKey: "step3.description",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
         <path d="M3 3v18h18" />
@@ -53,6 +51,8 @@ const item = {
 };
 
 export default function HowItWorks() {
+  const t = useTranslations("howItWorks");
+
   return (
     <section id="how-it-works" className="bg-white py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -64,14 +64,14 @@ export default function HowItWorks() {
           className="mx-auto max-w-xl text-center"
         >
           <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary">
-            How It Works
+            {t("badge")}
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Up and running in{" "}
-            <span className="text-primary">under 2 hours</span>
+            {t("title")}{" "}
+            <span className="text-primary">{t("titleHighlight")}</span>
           </h2>
           <p className="mt-4 text-base text-gray-500">
-            No IT teams, no long implementations. Three simple steps and your hotel is live.
+            {t("subtitle")}
           </p>
         </motion.div>
 
@@ -101,8 +101,8 @@ export default function HowItWorks() {
                   {step.number}
                 </span>
               </div>
-              <h3 className="mt-5 text-base font-bold text-gray-900">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-500">{step.description}</p>
+              <h3 className="mt-5 text-base font-bold text-gray-900">{t(step.titleKey)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-gray-500">{t(step.descriptionKey)}</p>
             </motion.div>
           ))}
         </motion.div>
