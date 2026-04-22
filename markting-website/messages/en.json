@@ -153,6 +153,11 @@
       "description": "Reservations, housekeeping, billing, and reports — all in one dashboard. Your team can start from day one."
     }
   },
+  "testimonials": {
+    "badge": "Customer Stories",
+    "title": "Hotels that run smarter",
+    "subtitle": "Real results from real hotels using You-Inn across Egypt and the Middle East."
+  },
   "legal": {
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",

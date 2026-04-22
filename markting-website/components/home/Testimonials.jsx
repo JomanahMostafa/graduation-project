@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { testimonials } from "@/data/testimonials";
 
 function StarRating({ rating }) {
@@ -25,6 +26,7 @@ function StarRating({ rating }) {
 export default function Testimonials() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const t = useTranslations("testimonials");
 
   const next = useCallback(() => {
     setActive((i) => (i + 1) % testimonials.length);
@@ -50,13 +52,13 @@ export default function Testimonials() {
           className="mx-auto max-w-xl text-center"
         >
           <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary">
-            Customer Stories
+            {t("badge")}
           </span>
           <h2 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-            Hotels that run smarter
+            {t("title")}
           </h2>
           <p className="mt-4 text-base text-gray-500">
-            Real results from real hotels using You-Inn across Egypt and the Middle East.
+            {t("subtitle")}
           </p>
         </motion.div>
 
