@@ -55,40 +55,67 @@ const TIMELINE = [
 
 const TEAM = [
   {
-    name: "Khalid Al-Rashidi",
-    role_en: "Chief Executive Officer",
-    role_ar: "الرئيس التنفيذي",
-    initials: "KR",
+    name: "Nada Muhammed",
+    role_en: "UI/UX Designer",
+    role_ar: "مصمم واجهات المستخدم والتجربة",
+    initials: "NM",
+    image: "/images/team/Nada Muhammed.jpg",
   },
   {
-    name: "Sophie Leclerc",
-    role_en: "Chief Product Officer",
-    role_ar: "رئيس المنتج",
-    initials: "SL",
+    name: "Nourhan Atef",
+    role_en: "UI/UX Designer",
+    role_ar: "مصمم واجهات المستخدم والتجربة",
+    initials: "NA",
+    image: "/images/team/Nourhan Atef.jpg",
   },
   {
-    name: "James Okafor",
-    role_en: "Chief Technology Officer",
-    role_ar: "المدير التقني",
-    initials: "JO",
+    name: "Donia Farouk",
+    role_en: "Front-End Developer",
+    role_ar: "مطور Front-End",
+    initials: "DF",
+    image: "/images/team/Donia Farouk.jpg",
   },
   {
-    name: "Nadia Benali",
-    role_en: "VP of Customer Success",
-    role_ar: "نائب رئيس نجاح العملاء",
-    initials: "NB",
+    name: "Jomanah Mostafa",
+    role_en: "Front-End Developer",
+    role_ar: "مطور Front-End",
+    initials: "JM",
+    image: "/images/team/Jomanah Mostafa.jpg",
   },
   {
-    name: "Arjun Mehta",
-    role_en: "Head of Engineering",
-    role_ar: "رئيس الهندسة",
-    initials: "AM",
+    name: "Gerges Mamdouh",
+    role_en: "Front-End Developer",
+    role_ar: "مطور Front-End",
+    initials: "GM",
+    image: "/images/team/Gerges Mamdouh.jpg",
   },
   {
-    name: "Lena Hoffmann",
-    role_en: "Head of Partnerships",
-    role_ar: "رئيس الشراكات",
-    initials: "LH",
+    name: "Omar Heikal",
+    role_en: "Team Leader & Back-End Developer",
+    role_ar: "قائد فريق ومطور Back-End",
+    initials: "OH",
+    image: "/images/team/Omar Heikal.jpg",
+  },
+  {
+    name: "Farid Ahmed",
+    role_en: "Back-End Developer",
+    role_ar: "مطور Back-End",
+    initials: "FA",
+    image: "/images/team/Farid Ahmed.jpg",
+  },
+  {
+    name: "Mohamed Eid",
+    role_en: "AI Developer",
+    role_ar: "مطور ذكاء اصطناعي",
+    initials: "ME",
+    image: "/images/team/Mohamed Eid.jpg",
+  },
+  {
+    name: "Beshoy Kamal",
+    role_en: "AI Developer",
+    role_ar: "مطور ذكاء اصطناعي",
+    initials: "BK",
+    image: "/images/team/Beshoy Kamal.jpg",
   },
 ];
 
@@ -310,14 +337,26 @@ export default function AboutPage() {
               variants={stagger}
               className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
-              {TEAM.map(({ name, role_en, role_ar, initials }) => (
+              {TEAM.map(({ name, role_en, role_ar, initials, image }) => (
                 <motion.div
                   key={name}
                   variants={fadeUp}
                   className="group rounded-2xl border border-gray-100 bg-white p-6 shadow-soft transition-shadow hover:shadow-card"
                 >
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark text-lg font-bold text-white shadow-md shadow-primary/25">
-                    {initials}
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary-dark overflow-hidden">
+                    <img
+                      src={image}
+                      alt={name}
+                      className="h-full w-full object-cover rounded-2xl"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        const fallback = e.target.nextSibling;
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
+                    />
+                    <div className="hidden h-full w-full items-center justify-center text-lg font-bold text-white">
+                      {initials}
+                    </div>
                   </div>
                   <p className="font-bold text-gray-900">{name}</p>
                   <p className="mt-1 text-sm text-gray-500">
