@@ -102,9 +102,8 @@ export default function Testimonials() {
               <button
                 key={i}
                 onClick={() => { setActive(i); setPaused(true); }}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  i === active ? "w-6 bg-primary" : "w-2 bg-gray-300 hover:bg-gray-400"
-                }`}
+                className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-primary" : "w-2 bg-gray-300 hover:bg-gray-400"
+                  }`}
                 aria-label={`Go to testimonial ${i + 1}`}
               />
             ))}
