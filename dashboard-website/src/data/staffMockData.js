@@ -1,0 +1,161 @@
+export const staffSummary = {
+  activeStaff: 42,
+  activeDelta: "+2 this month",
+  openRoles: 3,
+  openRolesNote: "In recruitment",
+  lastActivity: "14m",
+  lastActivityNote: "ago by Front Desk",
+};
+
+export const staffMembers = [
+  {
+    id: "s1",
+    name: "Sarah Al-Mansouri",
+    email: "sarah.m@grandplaza.com",
+    role: "Front Desk",
+    roleVariant: "purple",
+    department: "Guest Services",
+    lastActive: "Just now",
+    status: "online",
+    initials: "SA",
+  },
+  {
+    id: "s2",
+    name: "James Chen",
+    email: "j.chen@grandplaza.com",
+    role: "Admin",
+    roleVariant: "blue",
+    department: "Management",
+    lastActive: "14m ago",
+    status: "away",
+    initials: "JC",
+  },
+  {
+    id: "s3",
+    name: "Elena Rossi",
+    email: "e.rossi@grandplaza.com",
+    role: "Housekeeping",
+    roleVariant: "slate",
+    department: "Operations",
+    lastActive: "2h ago",
+    status: "offline",
+    initials: "ER",
+  },
+  {
+    id: "s4",
+    name: "Marcus Webb",
+    email: "m.webb@grandplaza.com",
+    role: "Front Desk",
+    roleVariant: "purple",
+    department: "Guest Services",
+    lastActive: "Just now",
+    status: "online",
+    initials: "MW",
+  },
+  {
+    id: "s5",
+    name: "Aisha Khan",
+    email: "a.khan@grandplaza.com",
+    role: "Concierge",
+    roleVariant: "blue",
+    department: "Guest Services",
+    lastActive: "32m ago",
+    status: "away",
+    initials: "AK",
+  },
+  {
+    id: "s6",
+    name: "David Okonkwo",
+    email: "d.okonkwo@grandplaza.com",
+    role: "Maintenance",
+    roleVariant: "slate",
+    department: "Facilities",
+    lastActive: "1h ago",
+    status: "offline",
+    initials: "DO",
+  },
+  {
+    id: "s7",
+    name: "Priya Nair",
+    email: "p.nair@grandplaza.com",
+    role: "Admin",
+    roleVariant: "blue",
+    department: "Management",
+    lastActive: "5m ago",
+    status: "online",
+    initials: "PN",
+  },
+  {
+    id: "s8",
+    name: "Tomás Silva",
+    email: "t.silva@grandplaza.com",
+    role: "Front Desk",
+    roleVariant: "purple",
+    department: "Guest Services",
+    lastActive: "18m ago",
+    status: "away",
+    initials: "TS",
+  },
+];
+
+export const rolePermissionRoles = [
+  { id: "admin", label: "Administrator", icon: "Shield" },
+  { id: "fdm", label: "Front Desk Manager", icon: "KeyRound" },
+  { id: "hk", label: "Housekeeper", icon: "Sparkles" },
+  { id: "con", label: "Concierge", icon: "Bell" },
+  { id: "mnt", label: "Maintenance", icon: "Wrench" },
+];
+
+export const rolePermissionMatrix = {
+  fdm: {
+    title: "Front Desk Manager",
+    description:
+      "Handles daily arrivals, departures, and guest-facing operations with elevated booking access.",
+    sections: [
+      {
+        id: "res",
+        title: "Reservations",
+        icon: "Calendar",
+        items: [
+          { id: "rb", title: "Manage Bookings", description: "Create, modify, and cancel reservations.", on: true },
+          { id: "vc", title: "View Calendar", description: "See property availability at a glance.", on: true },
+        ],
+      },
+      {
+        id: "gst",
+        title: "Guests",
+        icon: "Users",
+        items: [
+          { id: "vp", title: "View Profiles", description: "Read guest history and preferences.", on: true },
+          { id: "ep", title: "Edit Preferences", description: "Update loyalty and stay preferences.", on: true },
+          {
+            id: "dg",
+            title: "Delete Guest Data",
+            description: "Permanently remove guest records (GDPR).",
+            on: false,
+            danger: true,
+          },
+        ],
+      },
+      {
+        id: "inv",
+        title: "Inventory",
+        icon: "Home",
+        items: [
+          { id: "vr", title: "View Rooms", description: "See room types and housekeeping status.", on: true },
+          { id: "ers", title: "Edit Room Status", description: "Mark rooms clean, dirty, or out of order.", on: true },
+        ],
+      },
+      {
+        id: "fin",
+        title: "Financials",
+        icon: "CreditCard",
+        items: [
+          { id: "vi", title: "View Invoices", description: "Access posted folios and invoices.", on: true },
+          { id: "pp", title: "Process Payments", description: "Charge cards and post payments.", on: true },
+          { id: "ir", title: "Issue Refunds", description: "Reverse charges and issue credits.", on: false },
+        ],
+      },
+    ],
+  },
+};

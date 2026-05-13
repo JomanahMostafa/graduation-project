@@ -13,7 +13,11 @@ export default function AppShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const sidebarVariant = pathname.startsWith("/rooms") ? "rooms" : "default";
+  const sidebarVariant = pathname.startsWith("/rooms")
+    ? "rooms"
+    : pathname.startsWith("/staff")
+      ? "staff"
+      : "default";
   const showFab = pathname === "/" || pathname === "";
 
   useEffect(() => {

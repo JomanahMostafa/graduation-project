@@ -31,7 +31,11 @@ const CustomTooltip = ({ active, payload }) => {
   return null;
 };
 
-export default function RevenueChart({ data }) {
+export default function RevenueChart({
+  data,
+  title = 'Revenue Trends',
+  subtitle = 'Net revenue growth over the last 14 days',
+}) {
   const isSm = useMediaQuery('(min-width: 640px)');
   const isMd = useMediaQuery('(min-width: 768px)');
 
@@ -43,10 +47,8 @@ export default function RevenueChart({ data }) {
     <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100/80 min-h-[280px] h-[300px] sm:h-[340px] lg:h-[380px]">
       <div className="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-gray-900 font-bold text-base sm:text-lg">Revenue Trends</h2>
-          <p className="text-gray-500 text-xs sm:text-sm leading-snug">
-            Net revenue growth over the last 14 days
-          </p>
+          <h2 className="text-gray-900 font-bold text-base sm:text-lg">{title}</h2>
+          <p className="text-gray-500 text-xs sm:text-sm leading-snug">{subtitle}</p>
         </div>
       </div>
 

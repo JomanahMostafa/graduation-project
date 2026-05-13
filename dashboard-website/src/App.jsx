@@ -13,6 +13,13 @@ import GuestsPage from "./pages/GuestsPage";
 import GuestProfilePage from "./pages/GuestProfilePage";
 import PaymentPage from "./pages/PaymentPage";
 import PaymentSettlementPage from "./pages/PaymentSettlementPage";
+import StaffPage from "./pages/StaffPage";
+import StaffRolesPage from "./pages/StaffRolesPage";
+import RevenueReportPage from "./pages/RevenueReportPage";
+import SettingsLayout from "./pages/settings/SettingsLayout";
+import GeneralSettingsPage from "./pages/settings/GeneralSettingsPage";
+import PricingSettingsPage from "./pages/settings/PricingSettingsPage";
+import NotificationSettingsPage from "./pages/settings/NotificationSettingsPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
 import "./index.css";
 
@@ -30,6 +37,14 @@ export default function App() {
         <Route path="guests/:slug" element={<GuestProfilePage />} />
         <Route path="payment" element={<PaymentPage />} />
         <Route path="payment/:slug" element={<PaymentSettlementPage />} />
+        <Route path="staff" element={<StaffPage />} />
+        <Route path="staff/roles" element={<StaffRolesPage />} />
+        <Route path="revenue" element={<RevenueReportPage />} />
+        <Route path="settings" element={<SettingsLayout />}>
+          <Route index element={<GeneralSettingsPage />} />
+          <Route path="pricing" element={<PricingSettingsPage />} />
+          <Route path="notifications" element={<NotificationSettingsPage />} />
+        </Route>
         <Route path="rooms/:id/edit" element={<EditRoomPage />} />
         <Route path="rooms/new" element={<AddRoomPage />} />
         <Route path="*" element={<ComingSoonPage />} />
