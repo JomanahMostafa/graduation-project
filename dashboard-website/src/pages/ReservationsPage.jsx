@@ -55,7 +55,6 @@ function GuestAvatar({ guest, statusVariant }) {
 
 /* ─── Main Page ──────────────────────────────────────────────────────────── */
 export default function ReservationsPage() {
-  const [view, setView] = useState("list"); // 'list' | 'calendar'
   const navigate = useNavigate();
 
   return (
@@ -80,23 +79,15 @@ export default function ReservationsPage() {
           <div className="flex rounded-xl border border-gray-200 bg-white overflow-hidden shadow-sm">
             <button
               type="button"
-              onClick={() => setView("list")}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                view === "list"
-                  ? "bg-white text-gray-900 shadow-sm"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
+              className="px-4 py-2 text-sm font-medium bg-white text-gray-900 shadow-sm"
+              aria-current="true"
             >
               List View
             </button>
             <button
               type="button"
-              onClick={() => setView("calendar")}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                view === "calendar"
-                  ? "bg-white text-gray-900"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
+              onClick={() => navigate("/reservations/calendar")}
+              className="px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors"
             >
               Calendar
             </button>
