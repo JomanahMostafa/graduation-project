@@ -242,5 +242,73 @@
     "confirmMessage": "Your hotel account is being created. You will be redirected to your dashboard shortly.",
     "submitting": "Setting up your hotel...",
     "submit": "Complete Setup"
+  },
+  "landing": {
+    "navbar": {
+      "product": "Product",
+      "solutions": "Solutions",
+      "resources": "Resources",
+      "login": "Login",
+      "getDemo": "Get a Demo"
+    },
+    "hero": {
+      "badge": "The digital concierge experience",
+      "titleStart": "See how ",
+      "titleHighlight": "You-Inn",
+      "titleMiddle": " transforms your ",
+      "titleHighlightColor": "hotel operations",
+      "subtitle": "Join 500+ boutique properties redefining hospitality with our all-in-one platform. Simple, sophisticated, and silent.",
+      "ctaDemo": "Request a Demo",
+      "ctaSolutions": "Explore Solutions",
+      "trustedBy": "Trusted by 500+ GMs"
+    },
+    "trust": {
+      "badge": "Class partners",
+      "title": "Elevating hospitality icons."
+    },
+    "features": {
+      "smartScheduling": "Smart Scheduling",
+      "smartSchedulingDesc": "Automate room assignments and cleaning rotations with an algorithmic heart.",
+      "invisibleCheckin": "Invisible Check-in",
+      "invisibleCheckinDesc": "Remove the friction of arrival with mobile keys and automated verification.",
+      "revenueAi": "Revenue AI",
+      "revenueAiDesc": "Predict demand and adjust rates in real-time to maximize yield per room.",
+      "customerStoryBadge": "Customer story",
+      "customerStoryQuote": "\"You-Inn didn't just organize our bookings; it transformed our guest experience.\"",
+      "customerStoryDesc": "We’ve seen a 40% increase in direct revenue with less manual work and smarter room operations.",
+      "customerStoryAuthor": "Marcus Thorne",
+      "customerStoryRole": "GM, The Obsidian Collection"
+    },
+    "leadForm": {
+      "badge": "Schedule your personalized tour",
+      "title": "Tell us a bit about your property, and we'll show you how You-Inn fits your unique workflow.",
+      "subtitle": "A quick, tailored demo to help you streamline operations and maximize guest satisfaction.",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Julianne Smith",
+      "email": "Email Address",
+      "emailPlaceholder": "julianne@hotelname.com",
+      "hotelName": "Hotel Name",
+      "hotelNamePlaceholder": "The Grand Meridian",
+      "hotelSize": "Hotel Size",
+      "country": "Country",
+      "countryPlaceholder": "Switzerland",
+      "message": "Optional Message",
+      "messagePlaceholder": "How can we help you most?",
+      "termsText": "By submitting, you agree to our Privacy Policy and Terms of Service.",
+      "ctaSubmit": "Get a Demo",
+      "sending": "Sending...",
+      "successTitle": "Success",
+      "successMessage": "Demo request received.",
+      "errorTitle": "Submission error",
+      "errorMessage": "Failed to submit demo request.",
+      "genericError": "Something went wrong. Please try again.",
+      "validation": {
+        "fullName": "Please provide your full name.",
+        "email": "Please enter your email.",
+        "hotelName": "Please share your hotel name.",
+        "country": "Tell us your country.",
+        "formError": "Please complete all required fields."
+      }
+    }
   }
 }

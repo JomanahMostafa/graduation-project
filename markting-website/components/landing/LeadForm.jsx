@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarDays, Key, TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const initialState = {
   fullName: "",
@@ -14,68 +14,44 @@ const initialState = {
   message: "",
 };
 
-const fields = [
-  { name: "fullName", label: "Full Name", placeholder: "Julianne Smith" },
-  {
-    name: "email",
-    label: "Email Address",
-    placeholder: "julianne@hotelname.com",
-    type: "email",
-  },
-  { name: "hotelName", label: "Hotel Name", placeholder: "The Grand Meridian" },
-  {
-    name: "hotelSize",
-    label: "Hotel Size",
-    type: "select",
-    options: ["1-10 rooms", "11-25 rooms", "26-75 rooms", "76+ rooms"],
-  },
-  { name: "country", label: "Country", placeholder: "Switzerland" },
-  {
-    name: "message",
-    label: "Optional Message",
-    type: "textarea",
-    placeholder: "How can we help you most?",
-  },
-];
-
-const helpItems = [
-  {
-    icon: CalendarDays,
-    title: "Smart Scheduling",
-    detail:
-      "Automate room assignments and cleaning rotations with an algorithmic heart.",
-    tone: "bg-primary/10 text-primary",
-  },
-  {
-    icon: Key,
-    title: "Invisible Check-in",
-    detail:
-      "Remove the friction of arrival with mobile keys and automated verification.",
-    tone: "bg-violet-100 text-violet-700",
-  },
-  {
-    icon: TrendingUp,
-    title: "Revenue AI",
-    detail:
-      "Predict demand and adjust rates in real-time to maximize yield per room.",
-    tone: "bg-emerald-100 text-emerald-700",
-  },
-];
-
 export default function LeadForm() {
+  const t = useTranslations("landing.leadForm");
   const router = useRouter();
   const [form, setForm] = useState(initialState);
   const [status, setStatus] = useState("idle");
   const [toast, setToast] = useState(null);
   const [errors, setErrors] = useState({});
 
+  const fields = [
+    { name: "fullName", label: t("fullName"), placeholder: t("fullNamePlaceholder") },
+    {
+      name: "email",
+      label: t("email"),
+      placeholder: t("emailPlaceholder"),
+      type: "email",
+    },
+    { name: "hotelName", label: t("hotelName"), placeholder: t("hotelNamePlaceholder") },
+    {
+      name: "hotelSize",
+      label: t("hotelSize"),
+      type: "select",
+      options: ["1-10 rooms", "11-25 rooms", "26-75 rooms", "76+ rooms"],
+    },
+    { name: "country", label: t("country"), placeholder: t("countryPlaceholder") },
+    {
+      name: "message",
+      label: t("message"),
+      type: "textarea",
+      placeholder: t("messagePlaceholder"),
+    },
+  ];
+
   const validate = () => {
     const next = {};
-    if (!form.fullName.trim()) next.fullName = "Please provide your full name.";
-    if (!form.email.trim()) next.email = "Please enter your email.";
-    if (!form.hotelName.trim())
-      next.hotelName = "Please share your hotel name.";
-    if (!form.country.trim()) next.country = "Tell us your country.";
+    if (!form.fullName.trim()) next.fullName = t("validation.fullName");
+    if (!form.email.trim()) next.email = t("validation.email");
+    if (!form.hotelName.trim()) next.hotelName = t("validation.hotelName");
+    if (!form.country.trim()) next.country = t("validation.country");
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -95,7 +71,7 @@ export default function LeadForm() {
     event.preventDefault();
 
     if (!validate()) {
-      showToast("error", "Please complete all required fields.");
+      showToast("error", t("validation.formError"));
       return;
     }
 
@@ -112,20 +88,19 @@ export default function LeadForm() {
 
       if (res.ok) {
         setStatus("success");
-        showToast("success", data.message || "Demo request received.");
+        showToast("success", t("successMessage"));
         setTimeout(() => {
           router.push("/thank-you");
         }, 1500);
       } else {
         setStatus("error");
-        showToast("error", data.error || "Failed to submit demo request.");
+        showToast("error", data.error || t("errorMessage"));
       }
     } catch {
       setStatus("error");
-      showToast("error", "Something went wrong. Please try again.");
+      showToast("error", t("genericError"));
     }
   };
-
 
   return (
     <section
@@ -134,15 +109,13 @@ export default function LeadForm() {
     >
       <div className="space-y-1 text-slate-900">
         <p className="text-xs font-semibold uppercase tracking-[0.32em] text-slate-500">
-          Schedule your personalized tour
+          {t("badge")}
         </p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tell us a bit about your property, and we&apos;ll show you how You-Inn
-          fits your unique workflow.
+          {t("title")}
         </h2>
         <p className="max-w-2xl text-sm leading-7 text-slate-600">
-          A quick, tailored demo to help you streamline operations and maximize
-          guest satisfaction.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -199,13 +172,7 @@ export default function LeadForm() {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-500">
-            By submitting, you agree to our{" "}
-            <span className="font-semibold text-slate-900">Privacy Policy</span>{" "}
-            and{" "}
-            <span className="font-semibold text-slate-900">
-              Terms of Service
-            </span>
-            .
+            {t("termsText")}
           </p>
           <button
             type="submit"
@@ -215,10 +182,10 @@ export default function LeadForm() {
             {status === "loading" ? (
               <span className="inline-flex items-center gap-2">
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                Sending...
+                {t("sending")}
               </span>
             ) : (
-              "Get a Demo"
+              t("ctaSubmit")
             )}
           </button>
         </div>
@@ -240,7 +207,7 @@ export default function LeadForm() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-slate-950">
-                  {toast.type === "success" ? "Success" : "Submission error"}
+                  {toast.type === "success" ? t("successTitle") : t("errorTitle")}
                 </p>
                 <p className="mt-1 text-sm text-slate-600">{toast.message}</p>
               </div>

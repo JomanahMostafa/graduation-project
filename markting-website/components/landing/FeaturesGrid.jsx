@@ -2,32 +2,32 @@
 
 import { motion } from "framer-motion";
 import { CalendarDays, Key, TrendingUp } from "lucide-react";
-
-const features = [
-  {
-    icon: CalendarDays,
-    title: "Smart Scheduling",
-    description:
-      "Automate room assignments and cleaning rotations with an algorithmic heart.",
-    tone: "bg-[#E6F0FF] text-[#0052CC]",
-  },
-  {
-    icon: Key,
-    title: "Invisible Check-in",
-    description:
-      "Remove the friction of arrival with mobile keys and automated verification.",
-    tone: "bg-violet-100 text-violet-700",
-  },
-  {
-    icon: TrendingUp,
-    title: "Revenue AI",
-    description:
-      "Predict demand and adjust rates in real-time to maximize yield per room.",
-    tone: "bg-emerald-100 text-emerald-700",
-  },
-];
+import { useTranslations } from "next-intl";
 
 export default function FeaturesGrid() {
+  const t = useTranslations("landing.features");
+
+  const features = [
+    {
+      icon: CalendarDays,
+      title: t("smartScheduling"),
+      description: t("smartSchedulingDesc"),
+      tone: "bg-[#E6F0FF] text-[#0052CC]",
+    },
+    {
+      icon: Key,
+      title: t("invisibleCheckin"),
+      description: t("invisibleCheckinDesc"),
+      tone: "bg-violet-100 text-violet-700",
+    },
+    {
+      icon: TrendingUp,
+      title: t("revenueAi"),
+      description: t("revenueAiDesc"),
+      tone: "bg-emerald-100 text-emerald-700",
+    },
+  ];
+
   return (
     <aside className="space-y-6">
       <motion.div
@@ -79,15 +79,13 @@ export default function FeaturesGrid() {
       >
         <div className="rounded-[1.75rem] bg-white/10 p-6">
           <p className="text-sm uppercase tracking-[0.3em] text-[#93C5FD]">
-            Customer story
+            {t("customerStoryBadge")}
           </p>
           <h3 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            &quot;You-Inn didn&apos;t just organize our bookings; it transformed our guest
-            experience.&quot;
+            {t("customerStoryQuote")}
           </h3>
           <p className="mt-4 text-sm leading-7 text-slate-200/90">
-            We’ve seen a 40% increase in direct revenue with less manual work
-            and smarter room operations.
+            {t("customerStoryDesc")}
           </p>
 
           <div className="mt-6 flex items-center gap-4 border-t border-white/10 pt-6">
@@ -95,9 +93,9 @@ export default function FeaturesGrid() {
               MT
             </div>
             <div>
-              <p className="font-semibold text-white">Marcus Thorne</p>
+              <p className="font-semibold text-white">{t("customerStoryAuthor")}</p>
               <p className="text-sm text-slate-200/80">
-                GM, The Obsidian Collection
+                {t("customerStoryRole")}
               </p>
             </div>
           </div>

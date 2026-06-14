@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 const reveal = {
   hidden: { opacity: 0, y: 24 },
@@ -14,6 +15,8 @@ const reveal = {
 const partners = ["Villa Rossa", "LumiHaven", "AZURE"];
 
 export default function TrustSection() {
+  const t = useTranslations("landing.trust");
+
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <motion.div
@@ -26,10 +29,10 @@ export default function TrustSection() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.32em] text-slate-500">
-              Class partners
+              {t("badge")}
             </p>
             <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-              Elevating hospitality icons.
+              {t("title")}
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-sm font-semibold text-slate-700">

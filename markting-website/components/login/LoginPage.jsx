@@ -41,8 +41,15 @@ export default function LoginPage() {
     setServerError("");
     setSubmitting(true);
     try {
-      await login(form.email.trim(), form.password);
-      router.push(localePath(locale, "/"));
+      const user = await login(form.email.trim(), form.password);
+      if (user && user.has_plan) {
+        const baseUrl =
+          process.env.NEXT_PUBLIC_OWNER_DASHBOARD_URL || "http://localhost:5173";
+        const dashboardUrl = `${baseUrl.replace(/\/$/, "")}/login?email=${encodeURIComponent(form.email.trim())}`;
+        window.location.href = dashboardUrl;
+      } else {
+        router.push(localePath(locale, "/landing"));
+      }
     } catch (err) {
       setServerError(err.message || t("errorGeneral"));
     } finally {

@@ -152,8 +152,11 @@ CORS_ALLOWED_ORIGINS = [
     config('FRONTEND_PUBLIC_URL', default='http://localhost:3000'),
     config('FRONTEND_OWNER_URL', default='http://localhost:3001'),
     config('FRONTEND_PMS_URL', default='http://localhost:3002'),
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
 ]
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_ALL_ORIGINS = True
 
 # ── Database (PostgreSQL) ─────────────────────────────────────────────────────
 DATABASES = {

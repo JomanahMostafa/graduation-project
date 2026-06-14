@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -13,6 +14,8 @@ const fadeUp = {
 };
 
 export default function Hero() {
+  const t = useTranslations("landing.hero");
+
   return (
     <section
       id="top"
@@ -40,15 +43,16 @@ export default function Hero() {
           variants={fadeUp}
         >
           <span className="inline-flex items-center rounded-full border border-[#D5E6FF] bg-[#E6F0FF] px-4 py-2 text-xs font-semibold uppercase tracking-[0.34em] text-[#0052CC]">
-            The digital concierge experience
+            {t("badge")}
           </span>
           <h1 className="mt-8 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-            See how <span className="text-slate-950">You-Inn</span> transforms
-            your <span className="text-[#0052CC]">hotel operations</span>
+            {t("titleStart")}
+            <span className="text-slate-950">{t("titleHighlight")}</span>
+            {t("titleMiddle")}
+            <span className="text-[#0052CC]">{t("titleHighlightColor")}</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-            Join 500+ boutique properties redefining hospitality with our
-            all-in-one platform. Simple, sophisticated, and silent.
+            {t("subtitle")}
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5">
@@ -57,7 +61,7 @@ export default function Hero() {
                 href="#form"
                 className="inline-flex items-center justify-center rounded-full bg-[#0052CC] px-7 py-3.5 text-sm font-semibold text-white shadow-xl shadow-[#0052CC]/25 transition hover:bg-[#0047B3]"
               >
-                Request a Demo
+                {t("ctaDemo")}
               </Link>
             </motion.div>
             <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
@@ -65,7 +69,7 @@ export default function Hero() {
                 href="#solutions"
                 className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-7 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                Explore Solutions
+                {t("ctaSolutions")}
               </Link>
             </motion.div>
           </div>
@@ -73,7 +77,7 @@ export default function Hero() {
           <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
             <div className="inline-flex items-center gap-3 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-950/10">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />{" "}
-              Trusted by 500+ GMs
+              {t("trustedBy")}
             </div>
             <div className="flex items-center gap-3">
               {Array.from({ length: 3 }).map((_, index) => (

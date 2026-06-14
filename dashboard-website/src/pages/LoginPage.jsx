@@ -24,9 +24,10 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // Django CustomTokenObtainPairView expects username to be the email
+      // Django CustomTokenObtainPairView expects email (since USERNAME_FIELD = 'email') or username
       const data = await api.post("auth/login/", {
         username: email,
+        email: email,
         password: password,
       });
 

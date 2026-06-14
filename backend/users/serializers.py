@@ -7,6 +7,7 @@ from .tokens import CustomTokenObtainPairSerializer  # re-export for convenience
 
 class UserSerializer(serializers.ModelSerializer):
     """Serializer for user objects"""
+    has_plan = serializers.SerializerMethodField()
     # housekeeping_profile = serializers.SerializerMethodField()  # Temporarily commented out
     
     class Meta:
@@ -14,9 +15,15 @@ class UserSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'username', 'email', 'first_name', 'last_name', 
             'role', 'phone', 'is_active', 'date_joined', 
-            'created_at', 'updated_at', 'full_name'  # , 'housekeeping_profile'
+            'created_at', 'updated_at', 'full_name', 'has_plan'  # , 'housekeeping_profile'
         )
-        read_only_fields = ('id', 'date_joined', 'created_at', 'updated_at', 'full_name')  # , 'housekeeping_profile'
+        read_only_fields = ('id', 'date_joined', 'created_at', 'updated_at', 'full_name', 'has_plan')  # , 'housekeeping_profile'
+    
+    def get_has_plan(self, obj):
+        """Check if user has an active hotel subscription"""
+        if obj.tenant and hasattr(obj.tenant, 'subscription'):
+            return obj.tenant.subscription is not None and obj.tenant.subscription.is_active
+        return False
     
     def get_housekeeping_profile(self, obj):
         """Get housekeeping profile if user has one"""

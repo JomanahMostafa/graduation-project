@@ -119,7 +119,37 @@ async function handleResponse(response) {
   }
 
   if (!response.ok) {
-    const message = (data && data.detail) || (data && data.error) || response.statusText || "Request failed";
+    let message = "Request failed";
+    if (data && typeof data === "object") {
+      if (typeof data.detail === "string") {
+        message = data.detail;
+      } else if (typeof data.detail === "object" && data.detail !== null) {
+        message = Object.entries(data.detail)
+          .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(", ") : val}`)
+          .join("; ");
+      } else if (typeof data.error === "string") {
+        message = data.error;
+      } else if (typeof data.error === "object" && data.error !== null) {
+        message = Object.entries(data.error)
+          .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(", ") : val}`)
+          .join("; ");
+      } else {
+        // Direct field validation errors on the root object
+        const fields = Object.entries(data)
+          .filter(([key]) => key !== "error" && key !== "status_code" && key !== "detail")
+          .map(([key, val]) => `${key}: ${Array.isArray(val) ? val.join(", ") : val}`);
+        
+        if (fields.length > 0) {
+          message = fields.join("; ");
+        } else {
+          message = JSON.stringify(data);
+        }
+      }
+    } else if (typeof data === "string" && data.trim()) {
+      message = data;
+    } else {
+      message = response.statusText || "Request failed";
+    }
     throw new ApiError(message, response.status, data);
   }
 

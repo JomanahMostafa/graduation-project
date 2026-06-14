@@ -5,7 +5,6 @@ import Hero from "./Hero";
 import TrustSection from "./TrustSection";
 import LeadForm from "./LeadForm";
 import FeaturesGrid from "./FeaturesGrid";
-import Footer from "./Footer";
 
 export default function LandingPage() {
   return (
@@ -26,7 +25,6 @@ export default function LandingPage() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }
