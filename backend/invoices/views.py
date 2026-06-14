@@ -87,6 +87,15 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = self.queryset
         
+        # Search by guest name or invoice number
+        search = self.request.query_params.get('search', None)
+        if search:
+            queryset = queryset.filter(
+                Q(guest__first_name__icontains=search) |
+                Q(guest__last_name__icontains=search) |
+                Q(invoice_number__icontains=search)
+            )
+
         # Filter by status
         status_filter = self.request.query_params.get('status', None)
         if status_filter:

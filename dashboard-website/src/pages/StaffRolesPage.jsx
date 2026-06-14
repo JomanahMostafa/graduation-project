@@ -49,7 +49,15 @@ function buildDefaultToggleMap() {
 export default function StaffRolesPage() {
   const template = rolePermissionMatrix.fdm;
   const [activeRole, setActiveRole] = useState("fdm");
-  const [toggles, setToggles] = useState(buildDefaultToggleMap);
+  const [toggles, setToggles] = useState(() => {
+    const saved = localStorage.getItem("grandplaza_roles_permissions");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (err) {}
+    }
+    return buildDefaultToggleMap();
+  });
 
   const setToggle = useCallback((itemId, value) => {
     setToggles((prev) => ({
@@ -61,6 +69,11 @@ export default function StaffRolesPage() {
   const resetDefaults = useCallback(() => {
     setToggles(buildDefaultToggleMap());
   }, []);
+
+  const handleSaveChanges = () => {
+    localStorage.setItem("grandplaza_roles_permissions", JSON.stringify(toggles));
+    alert("Role permissions updated successfully!");
+  };
 
   const currentMap = toggles[activeRole] || {};
 
@@ -142,7 +155,11 @@ export default function StaffRolesPage() {
                 >
                   Reset to defaults
                 </button>
-                <button type="button" className="btn-primary rounded-xl px-5 py-2.5 text-sm">
+                <button
+                  type="button"
+                  onClick={handleSaveChanges}
+                  className="btn-primary rounded-xl px-5 py-2.5 text-sm"
+                >
                   Save changes
                 </button>
               </div>

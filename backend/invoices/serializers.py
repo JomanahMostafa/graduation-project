@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import Invoice, InvoiceItem, BookingInvoiceItem
-from bookings.serializers import BookingListSerializer
+from bookings.serializers import BookingListSerializer, BookingSerializer
 from guests.serializers import GuestListSerializer
 
 
@@ -54,10 +54,11 @@ class BookingInvoiceItemCreateSerializer(serializers.ModelSerializer):
 
 class InvoiceSerializer(serializers.ModelSerializer):
     """Serializer for invoice objects"""
-    booking_details = BookingListSerializer(source='booking', read_only=True)
+    booking_details = BookingSerializer(source='booking', read_only=True)
     guest_details = GuestListSerializer(source='guest', read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     payment_method_display = serializers.CharField(source='get_payment_method_display', read_only=True)
+    created_by_name = serializers.CharField(source='created_by.full_name', read_only=True, default="System")
     is_overdue = serializers.ReadOnlyField()
     payment_percentage = serializers.ReadOnlyField()
     

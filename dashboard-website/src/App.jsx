@@ -38,7 +38,7 @@ export default function App() {
         <Route path="guests" element={<GuestsPage />} />
         <Route path="guests/:id" element={<GuestProfilePage />} />
         <Route path="payment" element={<PaymentPage />} />
-        <Route path="payment/:slug" element={<PaymentSettlementPage />} />
+        <Route path="payment/:id" element={<PaymentSettlementPage />} />
         <Route path="staff" element={<StaffPage />} />
         <Route path="staff/roles" element={<StaffRolesPage />} />
         <Route path="revenue" element={<RevenueReportPage />} />

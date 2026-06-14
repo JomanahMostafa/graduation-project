@@ -3,6 +3,10 @@ import { Outlet } from "react-router-dom";
 import { Save } from "lucide-react";
 
 export default function SettingsLayout() {
+  const handleSave = () => {
+    window.dispatchEvent(new CustomEvent("settings-save"));
+  };
+
   return (
     <div className="pb-24 lg:pb-28">
       <Outlet />
@@ -10,7 +14,8 @@ export default function SettingsLayout() {
         <div className="pointer-events-auto w-full max-w-lg rounded-2xl border border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur sm:max-w-xs">
           <button
             type="button"
-            className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm"
+            onClick={handleSave}
+            className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm active:scale-95 transition-transform"
           >
             <Save className="h-4 w-4" />
             Save changes
