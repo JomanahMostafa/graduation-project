@@ -1,104 +1,129 @@
 "use client";
 
 import { useState } from "react";
-import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { useTranslations } from "next-intl";
 import { useSignup } from "@/contexts/SignupContext";
+import { CreditCard, ShieldCheck } from "lucide-react";
 
 export default function Step4Payment() {
   const t = useTranslations("signup");
-  const stripe = useStripe();
-  const elements = useElements();
   const { updateFields, nextStep, prevStep } = useSignup();
+  
+  const [cardName, setCardName] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [cvv, setCvv] = useState("");
   const [error, setError] = useState(null);
   const [processing, setProcessing] = useState(false);
 
-  async function handleNext() {
-    if (!stripe || !elements) {
-      setError(t("stripeNotReady"));
+  function handleNext(e) {
+    e.preventDefault();
+    if (!cardName.trim() || !cardNumber.trim() || !expiry.trim() || !cvv.trim()) {
+      setError("Please fill out all payment details.");
       return;
     }
 
     setError(null);
     setProcessing(true);
 
-    const card = elements.getElement(CardElement);
-    if (!card) {
+    setTimeout(() => {
       setProcessing(false);
-      setError(t("enterCardDetails"));
-      return;
-    }
-
-    const { error: stripeError, paymentMethod } = await stripe.createPaymentMethod({
-      type: "card",
-      card,
-    });
-
-    setProcessing(false);
-
-    if (stripeError || !paymentMethod?.id) {
-      setError(stripeError?.message || t("paymentFailed"));
-      return;
-    }
-
-    updateFields({ paymentMethodId: paymentMethod.id });
-    nextStep();
+      updateFields({ paymentMethodId: "pm_mock_" + Math.random().toString(36).substring(2, 11) });
+      nextStep();
+    }, 1000);
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="mb-1.5 text-sm font-medium text-gray-700">{t("cardDetails")}</p>
-        {stripe ? (
-          <div className="rounded-xl border border-gray-200 px-4 py-3.5">
-            <CardElement
-              options={{
-                style: {
-                  base: {
-                    fontSize: "14px",
-                    color: "#111827",
-                    fontFamily: "inherit",
-                    "::placeholder": { color: "#9CA3AF" },
-                  },
-                  invalid: { color: "#EF4444" },
-                },
-              }}
+      <form onSubmit={handleNext} className="space-y-4">
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Cardholder Name</label>
+          <input
+            type="text"
+            required
+            value={cardName}
+            onChange={(e) => setCardName(e.target.value)}
+            placeholder="e.g. John Doe"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-gray-700 mb-1.5">Card Number</label>
+          <div className="relative">
+            <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              required
+              value={cardNumber}
+              onChange={(e) => setCardNumber(e.target.value)}
+              placeholder="0000 0000 0000 0000"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"
             />
           </div>
-        ) : (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-            <p className="font-semibold mb-1">Payment system not ready</p>
-            <p className="text-xs">Please refresh the page and try again. If the problem persists, contact support.</p>
+        </div>
+
+        <div className="flex gap-4">
+          <div className="flex-1">
+            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Expiry Date</label>
+            <input
+              type="text"
+              required
+              value={expiry}
+              onChange={(e) => setExpiry(e.target.value)}
+              placeholder="MM/YY"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"
+            />
           </div>
-        )}
+          <div className="flex-1">
+            <label className="block text-xs font-semibold text-gray-700 mb-1.5">CVV</label>
+            <input
+              type="password"
+              required
+              value={cvv}
+              onChange={(e) => setCvv(e.target.value)}
+              placeholder="123"
+              maxLength={4}
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"
+            />
+          </div>
+        </div>
+
         {error && <p className="mt-1.5 text-xs text-red-500">{error}</p>}
-      </div>
 
-      <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3">
-        <svg className="h-4 w-4 shrink-0 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m9 12 2 2 4-4" />
-        </svg>
-        <p className="text-xs text-emerald-700">{t("paymentSecure")}</p>
-      </div>
+        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+          <p className="text-xs text-emerald-700">{t("paymentSecure")}</p>
+        </div>
 
-      <div className="flex gap-3">
-        <button
-          onClick={prevStep}
-          disabled={processing}
-          className="flex-1 rounded-xl border border-gray-200 py-3.5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
-        >
-          {t("back")}
-        </button>
-        <button
-          onClick={handleNext}
-          disabled={!stripe || processing}
-          className="flex-[2] rounded-xl bg-primary py-3.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-shadow hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
-          title={!stripe ? "Payment system is loading..." : ""}
-        >
-          {processing ? "Verifying..." : !stripe ? "Loading..." : "Continue"}
-        </button>
-      </div>
+        <div className="flex gap-3 pt-2">
+          <button
+            type="button"
+            onClick={prevStep}
+            disabled={processing}
+            className="flex-1 rounded-xl border border-gray-200 py-3.5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
+          >
+            {t("back")}
+          </button>
+          <button
+            type="submit"
+            disabled={processing}
+            className="flex-[2] rounded-xl bg-primary py-3.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-shadow hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            {processing ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                </svg>
+                Verifying...
+              </span>
+            ) : (
+              "Continue"
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
