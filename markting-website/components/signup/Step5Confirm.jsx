@@ -46,10 +46,10 @@ export default function Step5Confirm() {
         payment_method_id: fields.paymentMethodId,
       });
 
-      const dashboardUrl =
-        result.redirect_url ||
+      const baseUrl =
         process.env.NEXT_PUBLIC_OWNER_DASHBOARD_URL ||
-        "http://localhost:3001";
+        "http://localhost:5173";
+      const dashboardUrl = `${baseUrl.replace(/\/$/, "")}/login?email=${encodeURIComponent(fields.email)}`;
 
       window.location.href = dashboardUrl;
     } catch (err) {
