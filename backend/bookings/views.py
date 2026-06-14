@@ -28,6 +28,11 @@ class BookingViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         queryset = super().get_queryset()
+
+        # Multi-tenant isolation
+        tenant = getattr(self.request, 'tenant', None)
+        if tenant:
+            queryset = queryset.filter(tenant=tenant)
         
         # Search functionality
         search = self.request.query_params.get('search', None)

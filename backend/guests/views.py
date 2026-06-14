@@ -24,6 +24,11 @@ class GuestViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         queryset = Guest.objects.all().order_by('-created_at')
+
+        # Multi-tenant isolation
+        tenant = getattr(self.request, 'tenant', None)
+        if tenant:
+            queryset = queryset.filter(tenant=tenant)
         
         # Search functionality
         search = self.request.query_params.get('search', None)
@@ -173,13 +178,18 @@ class GuestViewSet(viewsets.ModelViewSet):
         """Get guest statistics"""
         from django.utils import timezone
         today = timezone.now().date()
-        
-        total_guests = Guest.objects.count()
-        vip_guests = Guest.objects.filter(is_vip=True).count()
-        blacklisted_guests = Guest.objects.filter(is_blacklisted=True).count()
+        tenant = getattr(request, 'tenant', None)
+
+        def gqs():
+            qs = Guest.objects.all()
+            return qs.filter(tenant=tenant) if tenant else qs
+
+        total_guests = gqs().count()
+        vip_guests = gqs().filter(is_vip=True).count()
+        blacklisted_guests = gqs().filter(is_blacklisted=True).count()
         
         # Active guests (currently staying)
-        active_guests = Guest.objects.filter(
+        active_guests = gqs().filter(
             bookings__status='checked_in',
             bookings__check_in__lte=today,
             bookings__check_out__gte=today
@@ -187,12 +197,12 @@ class GuestViewSet(viewsets.ModelViewSet):
         
         # New guests this month
         this_month_start = today.replace(day=1)
-        new_guests_this_month = Guest.objects.filter(
+        new_guests_this_month = gqs().filter(
             created_at__gte=this_month_start
         ).count()
         
         # Top nationalities
-        nationalities = Guest.objects.values('nationality').annotate(
+        nationalities = gqs().values('nationality').annotate(
             count=Count('id')
         ).order_by('-count')[:5]
         

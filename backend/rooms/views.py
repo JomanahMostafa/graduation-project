@@ -30,6 +30,11 @@ class RoomViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         queryset = Room.objects.all()
+
+        # Multi-tenant isolation: filter by the requesting user's tenant
+        tenant = getattr(self.request, 'tenant', None)
+        if tenant:
+            queryset = queryset.filter(tenant=tenant)
         
         # Filter by status
         status_filter = self.request.query_params.get('status', None)
@@ -254,15 +259,24 @@ class RoomViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def stats(self, request):
         """Get room statistics"""
-        total_rooms = Room.objects.count()
-        available_rooms = Room.objects.filter(status='available').count()
-        occupied_rooms = Room.objects.filter(status='occupied').count()
-        maintenance_rooms = Room.objects.filter(status='maintenance').count()
-        cleaning_rooms = Room.objects.filter(status='cleaning').count()
+        tenant = getattr(request, 'tenant', None)
+
+        def rqs():
+            qs = Room.objects.all()
+            return qs.filter(tenant=tenant) if tenant else qs
+
+        total_rooms = rqs().count()
+        available_rooms = rqs().filter(status='available').count()
+        occupied_rooms = rqs().filter(status='occupied').count()
+        maintenance_rooms = rqs().filter(status='maintenance').count()
+        cleaning_rooms = rqs().filter(status='cleaning').count()
         
         # Current occupancy based on today's bookings
         today = timezone.now().date()
-        current_bookings = Booking.objects.filter(
+        bqs = Booking.objects.all()
+        if tenant:
+            bqs = bqs.filter(tenant=tenant)
+        current_bookings = bqs.filter(
             check_in__lte=today,
             check_out__gt=today,
             status__in=['confirmed', 'checked_in']

@@ -23,35 +23,42 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def overview(self, request):
         """Get overall revenue overview"""
+        tenant = getattr(request, 'tenant', None)
+
+        def bqs():
+            qs = Booking.objects.filter(status__in=['confirmed', 'checked_in', 'checked_out'])
+            return qs.filter(tenant=tenant) if tenant else qs
+
         # Get total revenue from all sources
-        total_bookings_revenue = Booking.objects.filter(
-            status__in=['confirmed', 'checked_in', 'checked_out']
-        ).aggregate(
+        total_bookings_revenue = bqs().aggregate(
             total=Sum('total_price')
         )['total'] or Decimal('0.00')
         
         # Total from booking services
-        total_services_revenue = BookingService.objects.filter(
+        _bsvc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed']
-        ).aggregate(
-            total=Sum('total_price')
-        )['total'] or Decimal('0.00')
-        
+        )
+        if tenant:
+            _bsvc = _bsvc.filter(booking__tenant=tenant)
+        total_services_revenue = _bsvc.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
         # Total from invoice items
-        total_invoice_items_revenue = BookingInvoiceItem.objects.filter(
+        _biitems = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out']
-        ).aggregate(
-            total=Sum('total_price')
-        )['total'] or Decimal('0.00')
-        
+        )
+        if tenant:
+            _biitems = _biitems.filter(booking__tenant=tenant)
+        total_invoice_items_revenue = _biitems.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
         # Total from legacy service items
-        total_legacy_services_revenue = ServiceItem.objects.filter(
+        _legacysvc = ServiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed']
-        ).aggregate(
-            total=Sum('total_price')
-        )['total'] or Decimal('0.00')
+        )
+        if tenant:
+            _legacysvc = _legacysvc.filter(booking__tenant=tenant)
+        total_legacy_services_revenue = _legacysvc.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
         
         # Calculate total revenue
         total_revenue = (
@@ -63,27 +70,34 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
         
         # Get current month revenue
         current_month_start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        current_month_bookings = Booking.objects.filter(
-            status__in=['confirmed', 'checked_in', 'checked_out'],
-            created_at__gte=current_month_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
-        
-        current_month_services = BookingService.objects.filter(
+        _cm_bkgs = bqs().filter(created_at__gte=current_month_start)
+        current_month_bookings = _cm_bkgs.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
+        _cm_svc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed'],
             added_at__gte=current_month_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
-        
-        current_month_items = BookingInvoiceItem.objects.filter(
+        )
+        if tenant:
+            _cm_svc = _cm_svc.filter(booking__tenant=tenant)
+        current_month_services = _cm_svc.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
+        _cm_items = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             added_at__gte=current_month_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
-        
-        current_month_legacy = ServiceItem.objects.filter(
+        )
+        if tenant:
+            _cm_items = _cm_items.filter(booking__tenant=tenant)
+        current_month_items = _cm_items.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
+        _cm_legacy = ServiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed'],
             created_at__gte=current_month_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        )
+        if tenant:
+            _cm_legacy = _cm_legacy.filter(booking__tenant=tenant)
+        current_month_legacy = _cm_legacy.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
         
         current_month_revenue = (
             current_month_bookings + 
@@ -94,27 +108,34 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
         
         # Get today's revenue
         today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
-        today_bookings = Booking.objects.filter(
-            status__in=['confirmed', 'checked_in', 'checked_out'],
-            created_at__gte=today_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
-        
-        today_services = BookingService.objects.filter(
+        _today_bkgs = bqs().filter(created_at__gte=today_start)
+        today_bookings = _today_bkgs.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
+        _today_svc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed'],
             added_at__gte=today_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
-        
-        today_items = BookingInvoiceItem.objects.filter(
+        )
+        if tenant:
+            _today_svc = _today_svc.filter(booking__tenant=tenant)
+        today_services = _today_svc.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
+        _today_items = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             added_at__gte=today_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
-        
-        today_legacy = ServiceItem.objects.filter(
+        )
+        if tenant:
+            _today_items = _today_items.filter(booking__tenant=tenant)
+        today_items = _today_items.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+
+        _today_legacy = ServiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed'],
             created_at__gte=today_start
-        ).aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
+        )
+        if tenant:
+            _today_legacy = _today_legacy.filter(booking__tenant=tenant)
+        today_legacy = _today_legacy.aggregate(total=Sum('total_price'))['total'] or Decimal('0.00')
         
         today_revenue = (
             today_bookings + 
@@ -124,10 +145,7 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
         )
         
         # Get statistics
-        total_bookings = Booking.objects.filter(
-            status__in=['confirmed', 'checked_in', 'checked_out']
-        ).count()
-        
+        total_bookings = bqs().count()
         avg_booking_value = total_bookings_revenue / total_bookings if total_bookings > 0 else Decimal('0.00')
         
         return Response({
@@ -146,14 +164,18 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def daily_revenue(self, request):
         """Get daily revenue breakdown"""
+        tenant = getattr(request, 'tenant', None)
         days = int(request.query_params.get('days', 30))
         start_date = timezone.now() - timedelta(days=days)
-        
+
         # Daily booking revenue
-        daily_bookings = Booking.objects.filter(
+        _dbkgs = Booking.objects.filter(
             status__in=['confirmed', 'checked_in', 'checked_out'],
             created_at__gte=start_date
-        ).annotate(
+        )
+        if tenant:
+            _dbkgs = _dbkgs.filter(tenant=tenant)
+        daily_bookings = _dbkgs.annotate(
             day=TruncDay('created_at')
         ).values('day').annotate(
             revenue=Sum('total_price'),
@@ -161,22 +183,28 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
         ).order_by('day')
         
         # Daily services revenue
-        daily_services = BookingService.objects.filter(
+        _dsvc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed'],
             added_at__gte=start_date
-        ).annotate(
+        )
+        if tenant:
+            _dsvc = _dsvc.filter(booking__tenant=tenant)
+        daily_services = _dsvc.annotate(
             day=TruncDay('added_at')
         ).values('day').annotate(
             revenue=Sum('total_price'),
             count=Count('id')
         ).order_by('day')
-        
+
         # Daily invoice items revenue
-        daily_items = BookingInvoiceItem.objects.filter(
+        _ditems = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             added_at__gte=start_date
-        ).annotate(
+        )
+        if tenant:
+            _ditems = _ditems.filter(booking__tenant=tenant)
+        daily_items = _ditems.annotate(
             day=TruncDay('added_at')
         ).values('day').annotate(
             revenue=Sum('total_price'),
@@ -252,14 +280,18 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def monthly_revenue(self, request):
         """Get monthly revenue breakdown"""
+        tenant = getattr(request, 'tenant', None)
         months = int(request.query_params.get('months', 12))
         start_date = timezone.now() - timedelta(days=months * 30)
-        
+
         # Monthly booking revenue
-        monthly_bookings = Booking.objects.filter(
+        _mbkgs = Booking.objects.filter(
             status__in=['confirmed', 'checked_in', 'checked_out'],
             created_at__gte=start_date
-        ).annotate(
+        )
+        if tenant:
+            _mbkgs = _mbkgs.filter(tenant=tenant)
+        monthly_bookings = _mbkgs.annotate(
             month=TruncMonth('created_at')
         ).values('month').annotate(
             revenue=Sum('total_price'),
@@ -267,22 +299,28 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
         ).order_by('month')
         
         # Monthly services revenue
-        monthly_services = BookingService.objects.filter(
+        _msvc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed'],
             added_at__gte=start_date
-        ).annotate(
+        )
+        if tenant:
+            _msvc = _msvc.filter(booking__tenant=tenant)
+        monthly_services = _msvc.annotate(
             month=TruncMonth('added_at')
         ).values('month').annotate(
             revenue=Sum('total_price'),
             count=Count('id')
         ).order_by('month')
-        
+
         # Monthly invoice items revenue
-        monthly_items = BookingInvoiceItem.objects.filter(
+        _mitems = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             added_at__gte=start_date
-        ).annotate(
+        )
+        if tenant:
+            _mitems = _mitems.filter(booking__tenant=tenant)
+        monthly_items = _mitems.annotate(
             month=TruncMonth('added_at')
         ).values('month').annotate(
             revenue=Sum('total_price'),
@@ -361,27 +399,36 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def revenue_sources(self, request):
         """Get revenue breakdown by source"""
+        tenant = getattr(request, 'tenant', None)
+
         # Room revenue by booking source
-        booking_sources = Booking.objects.filter(
-            status__in=['confirmed', 'checked_in', 'checked_out']
-        ).values('source').annotate(
+        _src_bkgs = Booking.objects.filter(status__in=['confirmed', 'checked_in', 'checked_out'])
+        if tenant:
+            _src_bkgs = _src_bkgs.filter(tenant=tenant)
+        booking_sources = _src_bkgs.values('source').annotate(
             revenue=Sum('total_price'),
             count=Count('id')
         ).order_by('-revenue')
-        
+
         # Service revenue by category
-        service_categories = BookingService.objects.filter(
+        _src_svc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed']
-        ).values('service__category').annotate(
+        )
+        if tenant:
+            _src_svc = _src_svc.filter(booking__tenant=tenant)
+        service_categories = _src_svc.values('service__category').annotate(
             revenue=Sum('total_price'),
             count=Count('id')
         ).order_by('-revenue')
-        
+
         # Invoice items by category
-        invoice_categories = BookingInvoiceItem.objects.filter(
+        _src_items = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out']
-        ).values('invoice_item__category').annotate(
+        )
+        if tenant:
+            _src_items = _src_items.filter(booking__tenant=tenant)
+        invoice_categories = _src_items.values('invoice_item__category').annotate(
             revenue=Sum('total_price'),
             count=Count('id')
         ).order_by('-revenue')
@@ -430,27 +477,36 @@ class RevenueAnalyticsViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'])
     def top_performing(self, request):
         """Get top performing rooms, services, and items"""
+        tenant = getattr(request, 'tenant', None)
+
         # Top performing rooms by revenue
-        top_rooms = Booking.objects.filter(
-            status__in=['confirmed', 'checked_in', 'checked_out']
-        ).values('room__number', 'room__type').annotate(
+        _top_bkgs = Booking.objects.filter(status__in=['confirmed', 'checked_in', 'checked_out'])
+        if tenant:
+            _top_bkgs = _top_bkgs.filter(tenant=tenant)
+        top_rooms = _top_bkgs.values('room__number', 'room__type').annotate(
             revenue=Sum('total_price'),
             bookings_count=Count('id')
         ).order_by('-revenue')[:10]
-        
+
         # Top performing services
-        top_services = BookingService.objects.filter(
+        _top_svc = BookingService.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out'],
             status__in=['confirmed', 'completed']
-        ).values('service__name', 'service__category').annotate(
+        )
+        if tenant:
+            _top_svc = _top_svc.filter(booking__tenant=tenant)
+        top_services = _top_svc.values('service__name', 'service__category').annotate(
             revenue=Sum('total_price'),
             orders_count=Count('id')
         ).order_by('-revenue')[:10]
-        
+
         # Top performing invoice items
-        top_items = BookingInvoiceItem.objects.filter(
+        _top_items = BookingInvoiceItem.objects.filter(
             booking__status__in=['confirmed', 'checked_in', 'checked_out']
-        ).values('invoice_item__name', 'invoice_item__category').annotate(
+        )
+        if tenant:
+            _top_items = _top_items.filter(booking__tenant=tenant)
+        top_items = _top_items.values('invoice_item__name', 'invoice_item__category').annotate(
             revenue=Sum('total_price'),
             orders_count=Count('id')
         ).order_by('-revenue')[:10]
