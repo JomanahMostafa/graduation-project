@@ -9,4 +9,10 @@ urlpatterns = [
     path('subscription/', views.SubscriptionDetailView.as_view(), name='subscription_detail'),
     path('register/', views.register_hotel, name='register_hotel'),
     path('webhooks/stripe/', views.stripe_webhook, name='stripe_webhook'),
+    
+    # Marketing Website API Endpoints
+    path('marketing/home/', views.marketing_home, name='marketing_home'),
+    path('marketing/services/', views.marketing_services, name='marketing_services'),
+    path('marketing/contact/', views.marketing_contact, name='marketing_contact'),
+    path('marketing/lead/', views.marketing_lead, name='marketing_lead'),
 ]

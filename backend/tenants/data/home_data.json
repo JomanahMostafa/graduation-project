@@ -1,0 +1,227 @@
+{
+  "hero": {
+    "badge": "Hotel PMS SaaS",
+    "title": "Smarter",
+    "titleHighlight": "Hotel Management",
+    "subtitle": "Affordable cloud software for small and medium hotels. Easy setup in hours, not months.",
+    "primaryCta": "Start Your Free 14-Day Trial",
+    "secondaryCta": "See How It Works",
+    "trustLine": "No credit card required · Cancel anytime · Setup in 2 hours",
+    "trustedBy": "Trusted by hotels across Egypt and the Middle East"
+  },
+  "partnerLogos": [
+    {
+      "name": "Cairo",
+      "abbr": "CA"
+    },
+    {
+      "name": "Alex",
+      "abbr": "AX"
+    },
+    {
+      "name": "Hurghada",
+      "abbr": "HG"
+    },
+    {
+      "name": "Sharm",
+      "abbr": "SH"
+    },
+    {
+      "name": "Luxor",
+      "abbr": "LX"
+    }
+  ],
+  "heroHighlights": [
+    {
+      "id": "h1",
+      "label": "Less manual work",
+      "value": "40%",
+      "iconName": "zap",
+      "tint": "blue"
+    },
+    {
+      "id": "h2",
+      "label": "Bookings processed",
+      "value": "2M+",
+      "iconName": "trending",
+      "tint": "purple"
+    },
+    {
+      "id": "h3",
+      "label": "Average setup time",
+      "value": "2 hrs",
+      "iconName": "headset",
+      "tint": "green"
+    }
+  ],
+  "featuresIntro": {
+    "title": "Everything Your Hotel Needs",
+    "subtitle": "From reservations to housekeeping, billing to analytics — SSAS PMS covers every operation in your hotel."
+  },
+  "features": [
+    {
+      "id": "f1",
+      "title": "Smart Reservation Management",
+      "description": "Handle reservations from 10+ channels with automatic status transitions. Booking references, special requests, and source tracking built in.",
+      "iconName": "calendar"
+    },
+    {
+      "id": "f2",
+      "title": "Intelligent Housekeeping",
+      "description": "Cleaning tasks auto-created on every checkout. Assign by priority, balance workload, and document with before/after photos.",
+      "iconName": "sparkles"
+    },
+    {
+      "id": "f3",
+      "title": "Guest Relationship Management",
+      "description": "Rich guest profiles with stay history, preferences, VIP flags, and total revenue per guest. Flag blacklisted guests automatically.",
+      "iconName": "users"
+    },
+    {
+      "id": "f4",
+      "title": "Automated Billing & Invoicing",
+      "description": "Every booking auto-generates an invoice. Track room charges, services, minibar, and partial payments across all payment methods.",
+      "iconName": "receipt"
+    },
+    {
+      "id": "f5",
+      "title": "Business Analytics & Reports",
+      "description": "Real-time KPI dashboard with occupancy rates, revenue trends, and per-source breakdown. Export to CSV for external analysis.",
+      "iconName": "chart"
+    },
+    {
+      "id": "f6",
+      "title": "Role-Based Staff Access",
+      "description": "Owner, Manager, Receptionist, Housekeeping — four built-in roles with granular permission controls. Each staff member sees only what they need.",
+      "iconName": "shield"
+    }
+  ],
+  "featureSections": [
+    {
+      "id": "fs1",
+      "category": "RESERVATIONS",
+      "title": "Bookings & Front Desk",
+      "subtitle": "Your complete reservation command center",
+      "description": "Manage every booking from confirmation to checkout. Automatic status updates, booking references in BKG-YYYYMMDD format, special requests, and a visual calendar give your front desk team full visibility.",
+      "imagePath": "/images/Booking.jpg",
+      "isReversed": false
+    },
+    {
+      "id": "fs2",
+      "category": "HOUSEKEEPING",
+      "title": "Housekeeping & Maintenance",
+      "subtitle": "Clean rooms, happy guests",
+      "description": "The moment a guest checks out, a high-priority cleaning task is automatically created and assigned. Track progress in real time, upload before/after photos, and never miss a room turnaround.",
+      "imagePath": "/images/Housekeeping.jpg",
+      "isReversed": true
+    },
+    {
+      "id": "fs3",
+      "category": "BILLING",
+      "title": "Invoicing & Payments",
+      "subtitle": "Zero missed charges, every time",
+      "description": "Every booking auto-generates a draft invoice. Room charges, services, minibar, and additional items all flow in automatically. Support for cash, card, bank transfer, and corporate accounts.",
+      "imagePath": "/images/Invoicing.jpg",
+      "isReversed": false
+    }
+  ],
+  "stats": [
+    {
+      "id": "s1",
+      "value": "500+",
+      "label": "Hotels Using SSAS PMS",
+      "accent": "emerald"
+    },
+    {
+      "id": "s2",
+      "value": "2M+",
+      "label": "Bookings Processed",
+      "accent": "sky"
+    },
+    {
+      "id": "s3",
+      "value": "40%",
+      "label": "Reduction in Manual Work",
+      "accent": "emerald"
+    },
+    {
+      "id": "s4",
+      "value": "2 hrs",
+      "label": "Average Setup Time",
+      "accent": "sky"
+    }
+  ],
+  "cta": {
+    "title": "Ready to run your hotel smarter?",
+    "subtitle": "Join 500+ hotels already using SSAS PMS. Start your free 14-day trial today.",
+    "primaryCta": "Get Started Free",
+    "secondaryCta": "See Pricing"
+  },
+  "footer": {
+    "tagline": "The affordable property management system for small and medium hotels.",
+    "columns": [
+      {
+        "heading": "Product",
+        "links": [
+          {
+            "label": "Features",
+            "href": "/#features"
+          },
+          {
+            "label": "Pricing",
+            "href": "/pricing"
+          },
+          {
+            "label": "About",
+            "href": "/about"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ]
+      },
+      {
+        "heading": "Company",
+        "links": [
+          {
+            "label": "Privacy Policy",
+            "href": "/privacy"
+          },
+          {
+            "label": "Terms of Service",
+            "href": "/terms"
+          }
+        ]
+      },
+      {
+        "heading": "Get Started",
+        "links": [
+          {
+            "label": "Start Free Trial",
+            "href": "/landing"
+          },
+          {
+            "label": "Choose a Plan",
+            "href": "/pricing"
+          },
+          {
+            "label": "Login",
+            "href": "/login"
+          }
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "label": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms"
+      }
+    ],
+    "copyright": "© 2025 SSAS PMS — Egyptian E-Learning University. All rights reserved."
+  }
+}

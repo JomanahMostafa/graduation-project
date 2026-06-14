@@ -101,11 +101,31 @@ export default function LeadForm() {
 
     setStatus("loading");
 
-    // Simulate API call delay
-    setTimeout(() => {
-      router.push("/thank-you");
-    }, 1500);
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setStatus("success");
+        showToast("success", data.message || "Demo request received.");
+        setTimeout(() => {
+          router.push("/thank-you");
+        }, 1500);
+      } else {
+        setStatus("error");
+        showToast("error", data.error || "Failed to submit demo request.");
+      }
+    } catch {
+      setStatus("error");
+      showToast("error", "Something went wrong. Please try again.");
+    }
   };
+
 
   return (
     <section

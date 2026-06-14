@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Plan, Tenant, Subscription
+from .models import Plan, Tenant, Subscription, ContactMessage, Lead
 
 
 @admin.register(Plan)
@@ -21,3 +21,20 @@ class SubscriptionAdmin(admin.ModelAdmin):
     list_display = ('tenant', 'plan', 'status', 'billing_period', 'trial_end', 'created_at')
     list_filter = ('status', 'billing_period')
     search_fields = ('tenant__name',)
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ('name', 'email', 'subject', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('name', 'email', 'subject', 'message')
+    readonly_fields = ('created_at',)
+
+
+@admin.register(Lead)
+class LeadAdmin(admin.ModelAdmin):
+    list_display = ('full_name', 'email', 'hotel_name', 'hotel_size', 'country', 'created_at')
+    list_filter = ('hotel_size', 'country', 'created_at')
+    search_fields = ('full_name', 'email', 'hotel_name', 'country')
+    readonly_fields = ('created_at',)
+

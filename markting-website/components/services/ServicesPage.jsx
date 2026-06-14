@@ -65,7 +65,7 @@ export default function ServicesPage() {
   useEffect(() => {
     async function fetchServices() {
       try {
-        const res = await fetch("http://127.0.0.1:8000/api/services/", { cache: "no-store" });
+        const res = await fetch("/api/services", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) setServices(data);

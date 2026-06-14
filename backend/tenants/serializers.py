@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Plan, Tenant, Subscription
+from .models import Plan, Tenant, Subscription, ContactMessage, Lead
+
 
 
 class PlanSerializer(serializers.ModelSerializer):
@@ -44,3 +45,16 @@ class SubscriptionSerializer(serializers.ModelSerializer):
             'id', 'tenant', 'stripe_subscription_id', 'stripe_payment_method_id',
             'trial_start', 'created_at', 'updated_at',
         )
+
+
+class ContactMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactMessage
+        fields = '__all__'
+
+
+class LeadSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Lead
+        fields = '__all__'
+

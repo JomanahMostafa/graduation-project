@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 
-/**
- * Mock contact form API — same pattern as /api/lead
- */
+const DJANGO_URL = process.env.DJANGO_API_URL || "http://127.0.0.1:8000";
+
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -15,25 +14,27 @@ export async function POST(request) {
       );
     }
 
-    // Simulate processing delay
-    await new Promise((r) => setTimeout(r, 900));
+    const res = await fetch(`${DJANGO_URL}/api/marketing/contact/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, subject, message }),
+    });
 
-    // 10% random failure rate for testing
-    if (Math.random() < 0.1) {
+    const data = await res.json();
+
+    if (!res.ok) {
       return NextResponse.json(
-        { error: "Service temporarily unavailable." },
-        { status: 500 }
+        { error: data.error || "Failed to submit contact request." },
+        { status: res.status }
       );
     }
 
-    return NextResponse.json(
-      { message: "Message received. We'll get back to you within 24 hours." },
-      { status: 201 }
-    );
-  } catch {
+    return NextResponse.json(data, { status: 201 });
+  } catch (e) {
     return NextResponse.json(
       { error: "Something went wrong." },
       { status: 500 }
     );
   }
 }
+

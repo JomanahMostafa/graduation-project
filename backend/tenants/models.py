@@ -118,3 +118,34 @@ class Subscription(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class ContactMessage(models.Model):
+    name = models.CharField(max_length=150)
+    email = models.EmailField()
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Message from {self.name} - {self.subject}"
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class Lead(models.Model):
+    full_name = models.CharField(max_length=150)
+    email = models.EmailField()
+    hotel_name = models.CharField(max_length=200)
+    hotel_size = models.CharField(max_length=50)
+    country = models.CharField(max_length=100)
+    message = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Lead from {self.full_name} ({self.hotel_name})"
+
+    class Meta:
+        ordering = ['-created_at']
+

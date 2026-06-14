@@ -7,10 +7,12 @@ from rest_framework.response import Response
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
-from .models import Plan, Tenant, Subscription
+import os
+import json
+from .models import Plan, Tenant, Subscription, ContactMessage, Lead
 from .serializers import (
     PlanSerializer, TenantSerializer, TenantRegistrationSerializer,
-    SubscriptionSerializer,
+    SubscriptionSerializer, ContactMessageSerializer, LeadSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -134,3 +136,84 @@ def stripe_webhook(request):
         logger.debug('Unhandled Stripe event type: %s', event['type'])
 
     return HttpResponse(status=200)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def marketing_home(request):
+    """Serve home page data based on locale (en/ar)"""
+    locale = request.query_params.get('locale', 'en')
+    if locale == 'ar':
+        file_path = os.path.join(settings.BASE_DIR, 'tenants', 'data', 'home_data_ar.json')
+    else:
+        file_path = os.path.join(settings.BASE_DIR, 'tenants', 'data', 'home_data.json')
+    
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return Response(data)
+    except Exception as e:
+        logger.exception('marketing_home failed')
+        return Response({'error': f'Failed to load data: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def marketing_services(request):
+    """Serve You-Inn PMS marketing services/features list"""
+    file_path = os.path.join(settings.BASE_DIR, 'tenants', 'data', 'services_data.json')
+    try:
+        with open(file_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return Response(data)
+    except Exception as e:
+        logger.exception('marketing_services failed')
+        return Response({'error': f'Failed to load data: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def marketing_contact(request):
+    """Receive and save contact form message"""
+    serializer = ContactMessageSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        msg = serializer.save()
+        return Response({
+            'message': 'Message received. We\'ll get back to you within 24 hours.',
+            'id': msg.id
+        }, status=status.HTTP_201_CREATED)
+    except Exception as e:
+        logger.exception('marketing_contact failed')
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def marketing_lead(request):
+    """Receive and save lead/demo request"""
+    # Accept fields with camelCase from frontend, map to snake_case for DB if needed, or handle directly
+    data = {
+        'full_name': request.data.get('fullName'),
+        'email': request.data.get('email'),
+        'hotel_name': request.data.get('hotelName'),
+        'hotel_size': request.data.get('hotelSize'),
+        'country': request.data.get('country'),
+        'message': request.data.get('message', '')
+    }
+    serializer = LeadSerializer(data=data)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
+    try:
+        lead = serializer.save()
+        return Response({
+            'message': 'Demo request received.',
+            'id': lead.id
+        }, status=status.HTTP_201_CREATED)
+    except Exception as e:
+        logger.exception('marketing_lead failed')
+        return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
