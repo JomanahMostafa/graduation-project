@@ -32,6 +32,7 @@ export default function Sidebar({
   onClose,
   isDesktop = false,
   variant = "default",
+  onLogout,
 }) {
   const { pathname } = useLocation();
   const isRooms = variant === "rooms";
@@ -168,14 +169,16 @@ export default function Sidebar({
             <LifeBuoy className="w-4 h-4 shrink-0" />
             Support
           </a>
-          <a
-            href="#logout"
-            className="flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 transition-colors"
-            onClick={onClose}
+          <button
+            onClick={() => {
+              onClose?.();
+              onLogout?.();
+            }}
+            className="flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700 transition-colors bg-transparent border-0 p-0 text-left cursor-pointer w-full"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             {isRooms ? "Logout" : "Sign out"}
-          </a>
+          </button>
         </div>
 
       </div>

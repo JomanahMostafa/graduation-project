@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Search,
   Filter,
@@ -14,77 +14,20 @@ import {
   Send,
   TrendingUp,
   Users,
+  Loader2,
+  AlertCircle,
+  ShieldAlert,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../utils/api";
 
 /* ─── Animation helper ────────────────────────────────────────────────────── */
 const fadeUp = (delay = 0) => ({
   animation: `fade-slide-up 0.5s cubic-bezier(0.22,1,0.36,1) ${delay}s both`,
 });
 
-/* ─── Mock guest data ─────────────────────────────────────────────────────── */
-const GUESTS = [
-  {
-    id: "g1",
-    name: "Nada Mohammed",
-    since: "Guest since Nov 2022",
-    email: "nada.c@thestrokes.com",
-    phone: "+1 (555) 092-8831",
-    status: "vip-gold",
-    lastStayDates: "Dec 12 – 15, 2023",
-    lastRoom: "Penthouse Suite 402",
-    stays: 12,
-    revenue: "$14,250.00",
-    initials: "NM",
-  },
-  {
-    id: "g2",
-    name: "Jomanah Mostafa",
-    since: "Guest since Jan 2023",
-    email: "j.shellstrop@architect.io",
-    phone: "+1 (555) 441-2920",
-    status: "active",
-    lastStayDates: "Currently In",
-    lastRoom: "Deluxe King 104",
-    stays: 4,
-    revenue: "$3,840.50",
-    initials: "JM",
-  },
-  {
-    id: "g3",
-    name: "Donia Farouk",
-    since: "Guest since May 2023",
-    email: "Do.anagonye@uni.edu",
-    phone: "+1 (555) 772-1049",
-    status: "corporate",
-    lastStayDates: "Jan 05, 2024",
-    lastRoom: "Standard Queen 209",
-    stays: 2,
-    revenue: "$1,120.00",
-    initials: "DF",
-  },
-  {
-    id: "g4",
-    name: "Nour Atef",
-    since: "Guest since Mar 2021",
-    email: "noura@al-jamil.uk",
-    phone: "+44 20 7948 0121",
-    status: "vip-platinum",
-    lastStayDates: "Nov 22, 2023",
-    lastRoom: "Royal Suite 901",
-    stays: 28,
-    revenue: "$52,900.00",
-    initials: "NA",
-  },
-];
-
 /* ─── Status badge config ─────────────────────────────────────────────────── */
 const STATUS_CFG = {
-  "vip-gold": {
-    label: "VIP GOLD",
-    cls: "bg-amber-50 text-amber-700 border border-amber-200",
-    dot: "bg-amber-400",
-  },
   "vip-platinum": {
     label: "VIP PLATINUM",
     cls: "bg-violet-50 text-violet-700 border border-violet-200",
@@ -95,28 +38,41 @@ const STATUS_CFG = {
     cls: "bg-emerald-50 text-emerald-700 border border-emerald-200",
     dot: "bg-emerald-500",
   },
-  corporate: {
-    label: "CORPORATE",
+  regular: {
+    label: "REGULAR",
     cls: "bg-blue-50 text-blue-700 border border-blue-200",
     dot: "bg-blue-500",
+  },
+  blacklisted: {
+    label: "BLACKLISTED",
+    cls: "bg-rose-50 text-rose-700 border border-rose-200",
+    dot: "bg-rose-500",
   },
 };
 
 /* ─── Avatar ──────────────────────────────────────────────────────────────── */
-const AVATAR_GRADIENTS = {
-  NM: "from-[#0052CC] to-blue-400",
-  JM: "from-slate-600 to-slate-400",
-  DF: "from-slate-500 to-slate-700",
-  NA: "from-gray-700 to-gray-500",
-};
+const AVATAR_COLORS = [
+  "from-[#0052CC] to-blue-400",
+  "from-slate-600 to-slate-400",
+  "from-slate-500 to-slate-700",
+  "from-gray-700 to-gray-500",
+  "from-purple-600 to-indigo-500",
+];
 
-function GuestAvatar({ initials, size = "md" }) {
+function GuestAvatar({ firstName, lastName, size = "md" }) {
+  const f = firstName ? firstName[0] : "";
+  const l = lastName ? lastName[0] : "";
+  const initials = (f + l).toUpperCase() || "G";
   const sizeClass = size === "lg" ? "w-12 h-12 text-base" : "w-10 h-10 text-sm";
+  
+  // Deterministic color selection based on initials
+  const charCodeSum = initials.charCodeAt(0) + (initials[1] ? initials.charCodeAt(1) : 0);
+  const colorIndex = charCodeSum % AVATAR_COLORS.length;
+  const gradient = AVATAR_COLORS[colorIndex];
+
   return (
     <div
-      className={`${sizeClass} rounded-full bg-gradient-to-br ${
-        AVATAR_GRADIENTS[initials] || "from-[#0052CC] to-purple-600"
-      } flex items-center justify-center text-white font-bold shrink-0 ring-2 ring-white shadow-sm`}
+      className={`${sizeClass} rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold shrink-0 ring-2 ring-white shadow-sm`}
     >
       {initials}
     </div>
@@ -125,7 +81,7 @@ function GuestAvatar({ initials, size = "md" }) {
 
 /* ─── Status Badge ────────────────────────────────────────────────────────── */
 function StatusBadge({ status }) {
-  const cfg = STATUS_CFG[status] || STATUS_CFG.active;
+  const cfg = STATUS_CFG[status] || STATUS_CFG.regular;
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${cfg.cls}`}
@@ -137,9 +93,8 @@ function StatusBadge({ status }) {
 }
 
 /* ─── Dropdown button ─────────────────────────────────────────────────────── */
-function Dropdown({ label, options }) {
+function Dropdown({ label, options, selected, onChange }) {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(label);
   return (
     <div className="relative">
       <button
@@ -147,16 +102,33 @@ function Dropdown({ label, options }) {
         onClick={() => setOpen((v) => !v)}
         className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm whitespace-nowrap"
       >
-        {selected}
+        {selected || label}
         <ChevronDown className="w-4 h-4 text-gray-400" />
       </button>
       {open && (
         <div className="absolute top-full mt-1 left-0 z-30 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 min-w-[160px]">
-          {[label, ...options].map((opt) => (
+          <button
+            type="button"
+            onClick={() => {
+              onChange("");
+              setOpen(false);
+            }}
+            className={`w-full text-left px-4 py-2 text-sm transition-colors ${
+              !selected
+                ? "text-[#0052CC] font-semibold bg-blue-50"
+                : "text-gray-700 hover:bg-gray-50"
+            }`}
+          >
+            {label}
+          </button>
+          {options.map((opt) => (
             <button
               key={opt}
               type="button"
-              onClick={() => { setSelected(opt); setOpen(false); }}
+              onClick={() => {
+                onChange(opt);
+                setOpen(false);
+              }}
               className={`w-full text-left px-4 py-2 text-sm transition-colors ${
                 selected === opt
                   ? "text-[#0052CC] font-semibold bg-blue-50"
@@ -217,7 +189,7 @@ function CampaignModal({ onClose }) {
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <button
         type="button"
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm border-0 appearance-none cursor-default"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm border-0 appearance-none cursor-default w-full h-full"
         onClick={onClose}
         aria-label="Close"
       />
@@ -267,17 +239,351 @@ function CampaignModal({ onClose }) {
   );
 }
 
+/* ─── Add Guest modal ─────────────────────────────────────────────────────── */
+function AddGuestModal({ onClose, onSuccess }) {
+  const [formData, setFormData] = useState({
+    title: "mr",
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: "",
+    passport_id: "",
+    country: "Egypt",
+    notes: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.first_name || !formData.last_name || !formData.phone || !formData.passport_id) {
+      setError("Please fill in all required fields (First Name, Last Name, Phone, Passport ID)");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      await api.post("guests/", formData);
+      onSuccess();
+    } catch (err) {
+      console.error("Failed to add guest:", err);
+      setError(err.message || "Failed to create guest. Ensure email, phone, and passport ID are unique.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <button
+        type="button"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm border-0 appearance-none cursor-default w-full h-full"
+        onClick={onClose}
+        aria-label="Close"
+      />
+      <div
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg z-10 overflow-hidden flex flex-col max-h-[90vh]"
+        style={{ animation: "fade-slide-up 0.2s cubic-bezier(0.22,1,0.36,1) both" }}
+      >
+        {/* Header */}
+        <div className="bg-[#0052CC] px-6 py-5 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <UserPlus className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-200">Database Manager</p>
+              <h3 className="text-lg font-bold text-white">Add New Guest</h3>
+            </div>
+          </div>
+        </div>
+
+        {/* Content/Form */}
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-4 flex-1">
+          {error && (
+            <div className="bg-rose-50 border border-rose-100 rounded-xl p-3 flex items-start gap-2 text-rose-800 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Title</label>
+              <select
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+              >
+                <option value="mr">Mr.</option>
+                <option value="mrs">Mrs.</option>
+                <option value="ms">Ms.</option>
+                <option value="dr">Dr.</option>
+                <option value="prof">Prof.</option>
+              </select>
+            </div>
+            <div className="col-span-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">First Name *</label>
+              <input
+                type="text"
+                name="first_name"
+                required
+                value={formData.first_name}
+                onChange={handleChange}
+                placeholder="e.g. John"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Last Name *</label>
+            <input
+              type="text"
+              name="last_name"
+              required
+              value={formData.last_name}
+              onChange={handleChange}
+              placeholder="e.g. Smith"
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Email</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="john.smith@example.com"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Phone Number *</label>
+              <input
+                type="tel"
+                name="phone"
+                required
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="+1 (555) 000-0000"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Passport / National ID *</label>
+              <input
+                type="text"
+                name="passport_id"
+                required
+                value={formData.passport_id}
+                onChange={handleChange}
+                placeholder="ID number"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Country *</label>
+              <input
+                type="text"
+                name="country"
+                required
+                value={formData.country}
+                onChange={handleChange}
+                placeholder="e.g. United States"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Preferences / Notes</label>
+            <textarea
+              name="notes"
+              rows="3"
+              value={formData.notes}
+              onChange={handleChange}
+              placeholder="Allergies, floor preferences, service notes..."
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none resize-none"
+            />
+          </div>
+
+          {/* Buttons */}
+          <div className="pt-2 flex gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex-1 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#0047b3] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create Guest"
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Sentiment bar chart ─────────────────────────────────────────────────── */
+const BARS = [
+  { h: 40, active: false },
+  { h: 55, active: false },
+  { h: 70, active: false },
+  { h: 90, active: false },
+  { h: 100, active: true },
+];
+
+function SentimentChart() {
+  return (
+    <div className="flex items-end gap-1.5 h-16">
+      {BARS.map((b, i) => (
+        <div
+          key={i}
+          className={`flex-1 rounded-t-md transition-all duration-300 ${b.active ? "bg-[#0052CC]" : "bg-blue-200"}`}
+          style={{ height: `${b.h}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /* ─── Main Page ───────────────────────────────────────────────────────────── */
 export default function GuestsPage() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
-  const [showCampaign, setShowCampaign] = useState(false);
 
-  const filtered = GUESTS.filter(
-    (g) =>
-      g.name.toLowerCase().includes(search.toLowerCase()) ||
-      g.email.toLowerCase().includes(search.toLowerCase())
-  );
+  // State managers
+  const [guests, setGuests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState(""); // "All Types", "VIP", "Regular"
+  const [statusFilter, setStatusFilter] = useState(""); // "Any Status", "Active", "Checked-Out", "Returning"
+  const [page, setPage] = useState(1);
+  const [count, setCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Modals state
+  const [showCampaign, setShowCampaign] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  // Statistics state
+  const [stats, setStats] = useState({
+    totalGuests: 0,
+    vipGuests: 0,
+    blacklistedGuests: 0,
+    activeGuests: 0,
+    newGuestsThisMonth: 0,
+  });
+
+  const pageSize = 20;
+
+  const fetchStats = async () => {
+    try {
+      const statsData = await api.get("guests/stats/");
+      setStats({
+        totalGuests: statsData.total_guests || 0,
+        vipGuests: statsData.vip_guests || 0,
+        blacklistedGuests: statsData.blacklisted_guests || 0,
+        activeGuests: statsData.active_guests || 0,
+        newGuestsThisMonth: statsData.new_guests_this_month || 0,
+      });
+    } catch (err) {
+      console.error("Failed to load guest stats:", err);
+    }
+  };
+
+  const fetchGuests = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const params = [];
+      if (search) params.push(`search=${encodeURIComponent(search)}`);
+      
+      if (typeFilter === "VIP") {
+        params.push("is_vip=true");
+      } else if (typeFilter === "Regular") {
+        params.push("is_vip=false&is_blacklisted=false");
+      } else if (typeFilter === "Corporate") {
+        // Fallback or ignore since no corporate field
+      }
+
+      if (statusFilter) {
+        if (statusFilter === "Active") params.push("status=active");
+        if (statusFilter === "Checked-Out") params.push("status=checked_out");
+        if (statusFilter === "Returning") params.push("status=returning");
+      }
+
+      params.push(`page=${page}`);
+
+      const query = params.length > 0 ? `?${params.join("&")}` : "";
+      const data = await api.get(`guests/${query}`);
+
+      setGuests(data.results || []);
+      setCount(data.count || 0);
+      setTotalPages(data.total_pages || 1);
+    } catch (err) {
+      console.error("Failed to fetch guests list:", err);
+      setError(err.message || "Could not retrieve guests from the database.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchGuests();
+  }, [search, typeFilter, statusFilter, page]);
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const handleReset = () => {
+    setSearch("");
+    setTypeFilter("");
+    setStatusFilter("");
+    setPage(1);
+  };
+
+  const handleAddSuccess = () => {
+    setShowAddModal(false);
+    setPage(1);
+    fetchGuests();
+    fetchStats();
+  };
+
+  const getGuestStatus = (guest) => {
+    if (guest.is_blacklisted) return "blacklisted";
+    if (guest.is_vip) return "vip-platinum";
+    if (guest.is_active) return "active";
+    return "regular";
+  };
 
   return (
     <div className="space-y-6">
@@ -296,7 +602,7 @@ export default function GuestsPage() {
           <div className="flex items-center gap-3 mt-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 border border-blue-200 rounded-full text-xs font-bold text-[#0052CC]">
               <Users className="w-3.5 h-3.5" />
-              1,284 Total Guests
+              {stats.totalGuests} Total Guests
             </span>
             <span className="text-gray-400 text-sm hidden sm:block">·</span>
             <p className="text-gray-500 text-sm">Managing your premium relationships</p>
@@ -313,6 +619,7 @@ export default function GuestsPage() {
           </button>
           <button
             type="button"
+            onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0052CC] hover:bg-[#0047b3] text-white text-sm font-semibold shadow-sm transition-all active:scale-[0.98]"
           >
             <UserPlus className="w-4 h-4" />
@@ -333,7 +640,10 @@ export default function GuestsPage() {
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search by name or email"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-blue-300 transition-all bg-gray-50"
             />
@@ -341,29 +651,26 @@ export default function GuestsPage() {
 
           <Dropdown
             label="All Types"
-            options={["VIP", "Regular", "Corporate"]}
+            options={["VIP", "Regular"]}
+            selected={typeFilter}
+            onChange={(val) => {
+              setTypeFilter(val);
+              setPage(1);
+            }}
           />
           <Dropdown
             label="Any Status"
             options={["Active", "Checked-Out", "Returning"]}
-          />
-
-          {/* Date input */}
-          <input
-            type="date"
-            className="px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-500 focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 shadow-sm"
+            selected={statusFilter}
+            onChange={(val) => {
+              setStatusFilter(val);
+              setPage(1);
+            }}
           />
 
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
-          >
-            <Filter className="w-4 h-4 text-gray-500" />
-            Filter
-          </button>
-          <button
-            type="button"
-            onClick={() => setSearch("")}
+            onClick={handleReset}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0052CC] hover:text-[#0047b3] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -377,152 +684,162 @@ export default function GuestsPage() {
         style={fadeUp(0.1)}
         className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
       >
-        {/* Table head */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px]">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/60">
-                {[
-                  "Guest Details",
-                  "Contact Info",
-                  "Status",
-                  "Last Stay",
-                  "Stats",
-                  "Action",
-                ].map((h) => (
-                  <th key={h} className="px-5 py-3 text-left">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                      {h}
-                    </span>
-                  </th>
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20 text-gray-500">
+              <Loader2 className="w-8 h-8 animate-spin text-[#0052CC] mb-2" />
+              <p className="text-sm font-medium">Fetching guest database...</p>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+              <AlertCircle className="w-10 h-10 text-rose-500 mb-2" />
+              <p className="text-sm font-semibold text-gray-800">Error Loading Data</p>
+              <p className="text-xs text-gray-500 mt-1">{error}</p>
+            </div>
+          ) : (
+            <table className="w-full min-w-[820px]">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50/60">
+                  {["Guest Details", "Contact Info", "Status", "Origin & ID", "Stats", "Action"].map((h) => (
+                    <th key={h} className="px-5 py-3 text-left">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                        {h}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {guests.map((guest, i) => (
+                  <tr
+                    key={guest.id}
+                    style={{
+                      animation: `fade-slide-up 0.45s cubic-bezier(0.22,1,0.36,1) ${0.12 + i * 0.04}s both`,
+                    }}
+                    className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors cursor-pointer group"
+                    onClick={() => navigate(`/guests/${guest.id}`)}
+                  >
+                    {/* Guest Details */}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="relative">
+                          <GuestAvatar firstName={guest.first_name} lastName={guest.last_name} />
+                          {guest.is_vip && (
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-amber-400 rounded-full border-2 border-white flex items-center justify-center">
+                              <Star className="w-2 h-2 text-white fill-white" />
+                            </span>
+                          )}
+                          {guest.is_blacklisted && (
+                            <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-rose-500 rounded-full border-2 border-white flex items-center justify-center">
+                              <ShieldAlert className="w-2.5 h-2.5 text-white" />
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-gray-900 group-hover:text-[#0052CC] transition-colors">
+                            {guest.display_name}
+                          </p>
+                          <p className="text-xs text-gray-400 mt-0.5">
+                            Guest since {new Date(guest.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Contact */}
+                    <td className="px-5 py-4">
+                      <p className="text-sm text-gray-700 font-medium">{guest.email || "No email"}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{guest.phone}</p>
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-5 py-4">
+                      <StatusBadge status={getGuestStatus(guest)} />
+                    </td>
+
+                    {/* Origin & ID */}
+                    <td className="px-5 py-4">
+                      <p className="text-sm font-semibold text-gray-900">{guest.nationality || "Unknown origin"}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">ID: {guest.passport_id}</p>
+                    </td>
+
+                    {/* Stats */}
+                    <td className="px-5 py-4">
+                      <p className="text-sm font-bold text-gray-900">
+                        {guest.stays_count || 0} stays
+                      </p>
+                      <p className="text-xs font-semibold text-[#0052CC] mt-0.5 tabular-nums">
+                        {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(guest.total_spent || 0)}
+                      </p>
+                    </td>
+
+                    {/* Action */}
+                    <td className="px-5 py-4">
+                      <button
+                        type="button"
+                        className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                        aria-label="Actions"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((guest, i) => (
-                <tr
-                  key={guest.id}
-                  style={{
-                    animation: `fade-slide-up 0.45s cubic-bezier(0.22,1,0.36,1) ${0.12 + i * 0.06}s both`,
-                  }}
-                  className="border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors cursor-pointer group"
-                  onClick={() => navigate(`/guests/${guest.name.toLowerCase().replace(/\s+/g, "-")}`)}
-                >
-                  {/* Guest Details */}
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <GuestAvatar initials={guest.initials} />
-                        {(guest.status === "vip-gold" ||
-                          guest.status === "vip-platinum") && (
-                          <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-amber-400 rounded-full border-2 border-white flex items-center justify-center">
-                            <Star className="w-2 h-2 text-white fill-white" />
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-gray-900 group-hover:text-[#0052CC] transition-colors">
-                          {guest.name}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-0.5">{guest.since}</p>
-                      </div>
-                    </div>
-                  </td>
 
-                  {/* Contact */}
-                  <td className="px-5 py-4">
-                    <p className="text-sm text-gray-700 font-medium">{guest.email}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{guest.phone}</p>
-                  </td>
-
-                  {/* Status */}
-                  <td className="px-5 py-4">
-                    <StatusBadge status={guest.status} />
-                  </td>
-
-                  {/* Last Stay */}
-                  <td className="px-5 py-4">
-                    <p className="text-sm font-semibold text-gray-900">{guest.lastStayDates}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{guest.lastRoom}</p>
-                  </td>
-
-                  {/* Stats */}
-                  <td className="px-5 py-4">
-                    <p className="text-sm font-bold text-gray-900">
-                      {guest.stays} stays
-                    </p>
-                    <p className="text-xs font-semibold text-[#0052CC] mt-0.5 tabular-nums">
-                      {guest.revenue}
-                    </p>
-                  </td>
-
-                  {/* Action */}
-                  <td className="px-5 py-4">
-                    <button
-                      type="button"
-                      className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-                      aria-label="Actions"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-gray-400 text-sm">
-                    No guests match your search.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                {guests.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-12 text-center text-gray-400 text-sm">
+                      No guests match your filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
 
         {/* Pagination */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 py-4 border-t border-gray-100">
-          <p className="text-sm text-gray-500">
-            Showing <span className="font-semibold text-gray-800">1 to 10</span> of{" "}
-            <span className="font-semibold text-gray-800">1,284</span> entries
-          </p>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
-              disabled
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            {[1, 2, 3].map((p) => (
+        {!loading && !error && guests.length > 0 && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 py-4 border-t border-gray-100">
+            <p className="text-sm text-gray-500">
+              Showing <span className="font-semibold text-gray-800">{((page - 1) * pageSize) + 1} to {Math.min(page * pageSize, count)}</span> of{" "}
+              <span className="font-semibold text-gray-800">{count}</span> entries
+            </p>
+            <div className="flex items-center gap-1">
               <button
-                key={p}
                 type="button"
-                className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
-                  p === 1
-                    ? "bg-[#0052CC] text-white shadow-sm"
-                    : "text-gray-600 hover:bg-gray-100"
-                }`}
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:hover:bg-transparent"
               >
-                {p}
+                <ChevronLeft className="w-4 h-4" />
               </button>
-            ))}
-            <span className="px-1 text-gray-400 text-sm">…</span>
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
-            >
-              128
-            </button>
-            <button
-              type="button"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPage(p)}
+                  className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
+                    p === page
+                      ? "bg-[#0052CC] text-white shadow-sm"
+                      : "text-gray-600 hover:bg-gray-100"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:hover:bg-transparent"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ── Analytics cards ───────────────────────────────────────────────── */}
@@ -530,7 +847,7 @@ export default function GuestsPage() {
         style={fadeUp(0.22)}
         className="grid grid-cols-1 sm:grid-cols-3 gap-4"
       >
-        {/* Card 1 — Loyalty Growth */}
+        {/* Card 1 — Active / New Guests */}
         <div
           className="relative rounded-2xl overflow-hidden p-6 flex flex-col justify-between min-h-[180px]"
           style={{
@@ -545,14 +862,14 @@ export default function GuestsPage() {
 
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-blue-200 mb-3">
-              Loyalty Growth
+              Growth Metrics
             </p>
             <p className="text-4xl font-bold text-white tabular-nums leading-none">
-              +12.4%
+              +{stats.newGuestsThisMonth}
             </p>
           </div>
-          <p className="text-sm text-blue-200 mt-4 leading-relaxed max-w-[160px]">
-            Increase in returning guests compared to last quarter.
+          <p className="text-sm text-blue-200 mt-4 leading-relaxed max-w-[180px]">
+            New guests registered this month.
           </p>
         </div>
 
@@ -595,7 +912,7 @@ export default function GuestsPage() {
           <div>
             <h3 className="text-base font-bold text-gray-900">Campaign Manager</h3>
             <p className="text-sm text-gray-500 mt-1 leading-relaxed">
-              Send a seasonal offer to your top 100 VIP guests.
+              Send a seasonal offer to your top VIP guests.
             </p>
           </div>
           <button
@@ -612,6 +929,10 @@ export default function GuestsPage() {
       {showCampaign && (
         <CampaignModal onClose={() => setShowCampaign(false)} />
       )}
+
+      {/* Add New Guest Modal */}
+      {showAddModal && (
+        <AddGuestModal onClose={() => setShowAddModal(false)} onSuccess={handleAddSuccess} />
     </div>
   );
 }

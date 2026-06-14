@@ -7,6 +7,7 @@ class GuestSerializer(serializers.ModelSerializer):
     full_name = serializers.ReadOnlyField()
     display_name = serializers.ReadOnlyField()
     title_display = serializers.CharField(source='get_title_display', read_only=True)
+    is_active = serializers.BooleanField(read_only=True, required=False)
     
     class Meta:
         model = Guest
@@ -31,13 +32,17 @@ class GuestListSerializer(serializers.ModelSerializer):
     full_name = serializers.ReadOnlyField()
     display_name = serializers.ReadOnlyField()
     title_display = serializers.CharField(source='get_title_display', read_only=True)
+    stays_count = serializers.IntegerField(read_only=True, required=False)
+    total_spent = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True, required=False)
+    is_active = serializers.BooleanField(read_only=True, required=False)
     
     class Meta:
         model = Guest
         fields = (
             'id', 'title', 'title_display', 'first_name', 'last_name', 
             'full_name', 'display_name', 'email', 'phone', 'nationality', 
-            'passport_id', 'is_vip', 'is_blacklisted', 'created_at'
+            'passport_id', 'is_vip', 'is_blacklisted', 'created_at',
+            'stays_count', 'total_spent', 'is_active'
         )
 
 

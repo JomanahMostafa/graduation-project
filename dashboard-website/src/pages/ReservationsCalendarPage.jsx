@@ -10,62 +10,16 @@ import {
   AlertTriangle,
   X,
   Wrench,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../utils/api";
 
 /* ─── Animation helper ───────────────────────────────────────────────────── */
 const fadeUp = (delay = 0) => ({
   animation: `fade-slide-up 0.5s cubic-bezier(0.22,1,0.36,1) ${delay}s both`,
 });
-
-/* ─── Static Data ────────────────────────────────────────────────────────── */
-const ROOMS = [
-  { id: 101, number: "101", type: "Deluxe King" },
-  { id: 102, number: "102", type: "Ocean Suite" },
-  { id: 103, number: "103", type: "Garden Loft" },
-  { id: 104, number: "104", type: "Deluxe King" },
-  { id: 105, number: "105", type: "Standard Twin" },
-];
-
-const BOOKINGS = [
-  {
-    id: "b1", roomId: 101, guest: "Gerges", initials: "GE",
-    status: "checked-in", startDay: 1, endDay: 9,
-    amount: "$1,440", ref: "Reservation #8841",
-    checkIn: "Oct 1", checkOut: "Oct 9",
-  },
-  {
-    id: "b2", roomId: 101, guest: "Mohammed", initials: "MO",
-    status: "confirmed", startDay: 11, endDay: 22,
-    amount: "$2,100", ref: "Reservation #8842",
-    checkIn: "Oct 11", checkOut: "Oct 22",
-    detailId: "b2", // navigate to full detail page
-  },
-  {
-    id: "b3", roomId: 102, guest: "Maintenance", initials: "MT",
-    status: "maintenance", startDay: 1, endDay: 7,
-    amount: "-", ref: "Maintenance Block",
-    checkIn: "Oct 1", checkOut: "Oct 7",
-  },
-  {
-    id: "b4", roomId: 102, guest: "Jomanah", initials: "JO",
-    status: "confirmed", startDay: 10, endDay: 24,
-    amount: "$2,800", ref: "Reservation #8834",
-    checkIn: "Oct 10", checkOut: "Oct 24",
-  },
-  {
-    id: "b5", roomId: 103, guest: "Completed: Beshoy", initials: "BE",
-    status: "completed", startDay: 1, endDay: 14,
-    amount: "$950", ref: "Reservation #8831",
-    checkIn: "Oct 1", checkOut: "Oct 14",
-  },
-  {
-    id: "b6", roomId: 104, guest: "Omar Mohammed", initials: "OM",
-    status: "checked-in", startDay: 8, endDay: 21,
-    amount: "$1,760", ref: "Reservation #8839",
-    checkIn: "Oct 8", checkOut: "Oct 21",
-  },
-];
 
 const STATUS_CONFIG = {
   "checked-in": {
@@ -83,6 +37,16 @@ const STATUS_CONFIG = {
     dotCls: "bg-slate-400", hoverBg: "#64748b",
     ringCls: "focus:ring-2 focus:ring-slate-300",
   },
+  pending: {
+    bg: "#9333ea", text: "#fff", label: "Pending",
+    dotCls: "bg-purple-500", hoverBg: "#7e22ce",
+    ringCls: "focus:ring-2 focus:ring-purple-400",
+  },
+  no_show: {
+    bg: "#d97706", text: "#fff", label: "No Show",
+    dotCls: "bg-amber-500", hoverBg: "#b45309",
+    ringCls: "focus:ring-2 focus:ring-amber-400",
+  },
   maintenance: {
     bg: "#d1d5db", text: "#374151", label: "Maintenance",
     dotCls: "bg-gray-400", hoverBg: "#9ca3af",
@@ -95,7 +59,7 @@ const ROOM_COL_W = 220; // px for room info column
 
 /* ─── Booking Detail Modal ───────────────────────────────────────────────── */
 function BookingModal({ booking, onClose }) {
-  const cfg = STATUS_CONFIG[booking.status];
+  const cfg = STATUS_CONFIG[booking.status] || { bg: "#cbd5e1", text: "#1e293b", label: booking.status };
   const isMaint = booking.status === "maintenance";
 
   useEffect(() => {
@@ -152,11 +116,19 @@ function BookingModal({ booking, onClose }) {
             ))}
         </div>
 
-        <div className="px-5 pb-5">
+        <div className="px-5 pb-5 flex gap-2">
+          {booking.detailId && (
+            <a
+              href={`/reservations/${booking.detailId}`}
+              className="flex-1 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#0047b3] text-white font-semibold text-sm transition-colors text-center block"
+            >
+              View Reservation Detail
+            </a>
+          )}
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition-colors"
           >
             Close
           </button>
@@ -167,15 +139,17 @@ function BookingModal({ booking, onClose }) {
 }
 
 /* ─── New Booking Modal ──────────────────────────────────────────────────── */
-function NewBookingModal({ roomId, day, onClose }) {
+function NewBookingModal({ roomId, day, month, year, rooms, onClose }) {
   const navigate = useNavigate();
-  const room = ROOMS.find((r) => r.id === roomId);
+  const room = rooms.find((r) => r.id === roomId);
 
   useEffect(() => {
     const h = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", h);
     return () => document.removeEventListener("keydown", h);
   }, [onClose]);
+
+  const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -208,7 +182,9 @@ function NewBookingModal({ roomId, day, onClose }) {
         <div className="p-5">
           <p className="text-sm text-gray-600">
             Create a new reservation starting{" "}
-            <span className="font-semibold text-gray-900">Oct {day}, 2023</span>.
+            <span className="font-semibold text-gray-900">
+              {new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+            </span>.
           </p>
         </div>
         <div className="px-5 pb-5 flex gap-2">
@@ -221,7 +197,15 @@ function NewBookingModal({ roomId, day, onClose }) {
           </button>
           <button
             type="button"
-            onClick={() => { onClose(); navigate("/reservations/new"); }}
+            onClick={() => {
+              onClose();
+              navigate("/reservations/new", {
+                state: {
+                  preSelectedRoomId: room?.id,
+                  preSelectedCheckIn: dateStr,
+                }
+              });
+            }}
             className="flex-1 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#0047b3] text-white font-semibold text-sm transition-colors"
           >
             Create Booking
@@ -234,7 +218,7 @@ function NewBookingModal({ roomId, day, onClose }) {
 
 /* ─── Booking Bar (absolutely positioned inside timeline) ────────────────── */
 function BookingBar({ booking, totalDays, onSelect }) {
-  const cfg = STATUS_CONFIG[booking.status];
+  const cfg = STATUS_CONFIG[booking.status] || { bg: "#cbd5e1", text: "#1e293b", hoverBg: "#94a3b8" };
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
   const isMaint = booking.status === "maintenance";
@@ -247,8 +231,6 @@ function BookingBar({ booking, totalDays, onSelect }) {
     }
   };
 
-  // left = (startDay - 1) / totalDays * 100%
-  // width = (endDay - startDay + 1) / totalDays * 100%
   const leftPct = ((booking.startDay - 1) / totalDays) * 100;
   const widthPct = ((booking.endDay - booking.startDay + 1) / totalDays) * 100;
 
@@ -282,9 +264,7 @@ function BookingBar({ booking, totalDays, onSelect }) {
         onMouseLeave={() => setHovered(false)}
         className="w-full h-9 rounded-lg flex items-center gap-2 px-2.5 shadow-sm transition-all duration-200 active:scale-[0.98] truncate"
         style={{
-          background: hovered
-            ? cfg.hoverBg
-            : cfg.bg,
+          background: hovered ? cfg.hoverBg : cfg.bg,
           color: cfg.text,
           outline: hovered ? `2px solid ${cfg.bg}` : "none",
           outlineOffset: "1px",
@@ -299,8 +279,8 @@ function BookingBar({ booking, totalDays, onSelect }) {
         ) : (
           <>
             <div
-              className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-              style={{ background: "rgba(255,255,255,0.25)" }}
+              className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-gray-900 bg-white/40"
+              style={{ color: cfg.text }}
             >
               <span className="text-[9px] font-bold">{booking.initials}</span>
             </div>
@@ -333,9 +313,25 @@ function StatCard({ icon: Icon, label, value, iconBg, iconColor, delay }) {
 /* ─── Main Page ──────────────────────────────────────────────────────────── */
 export default function ReservationsCalendarPage() {
   const navigate = useNavigate();
-  const [currentMonth, setCurrentMonth] = useState(new Date(2023, 9, 1)); // Oct 2023
+  
+  // Year/Month states initialized to actual current month
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+
+  // Dynamic lists from backend
+  const [rooms, setRooms] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [newBooking, setNewBooking] = useState(null);
+
+  const [stats, setStats] = useState({
+    occupancyRate: "0%",
+    arrivalsToday: 0,
+    vipGuests: 0,
+    maintenanceAlerts: 0,
+  });
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
@@ -352,13 +348,64 @@ export default function ReservationsCalendarPage() {
 
   const prevMonth = () => setCurrentMonth((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
   const nextMonth = () => setCurrentMonth((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1));
-  const goToday  = () => setCurrentMonth(new Date(2023, 9, 1));
+  const goToday  = () => setCurrentMonth(new Date());
 
-  // Simulate today as Oct 13
-  const todayDay = currentMonth.getMonth() === 9 && currentMonth.getFullYear() === 2023 ? 13 : -1;
+  // Determine current day if calendar matches current calendar year/month
+  const today = new Date();
+  const todayDay =
+    currentMonth.getMonth() === today.getMonth() &&
+    currentMonth.getFullYear() === today.getFullYear()
+      ? today.getDate()
+      : -1;
 
-  // Total timeline width in px
   const timelineW = daysInMonth * CELL_W;
+
+  const fetchData = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      // Load all rooms (up to page size limit)
+      const roomsData = await api.get("rooms/?page_size=100");
+      setRooms(roomsData.results || []);
+
+      // Load bookings for current month range (buffered to capture overlapping bookings)
+      const startOfMonth = new Date(year, month, 1);
+      const endOfMonth = new Date(year, month + 1, 0);
+
+      // Buffer 31 days prior to startOfMonth
+      const bufferStart = new Date(startOfMonth.getTime());
+      bufferStart.setDate(bufferStart.getDate() - 31);
+
+      const fromStr = bufferStart.toISOString().split("T")[0];
+      const toStr = endOfMonth.toISOString().split("T")[0];
+
+      const bookingsData = await api.get(
+        `bookings/?page_size=100&check_in_from=${fromStr}&check_in_to=${toStr}`
+      );
+      setBookings(bookingsData.results || []);
+
+      // Load statistics from statistics endpoints
+      const roomStats = await api.get("rooms/stats/");
+      const dashboardStats = await api.get("dashboard/");
+
+      setStats({
+        occupancyRate: `${roomStats.occupancy_rate || 0}%`,
+        arrivalsToday: dashboardStats.guests?.todays_checkins || 0,
+        vipGuests: dashboardStats.guests?.upcoming_arrivals || 0,
+        maintenanceAlerts: roomStats.maintenance_rooms || 0,
+      });
+
+    } catch (err) {
+      console.error("Failed to load calendar data:", err);
+      setError(err.message || "Could not retrieve occupancy database from backend.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [currentMonth]);
 
   return (
     <div className="space-y-6">
@@ -439,123 +486,183 @@ export default function ReservationsCalendarPage() {
         ))}
       </div>
 
-      {/* ── Calendar ────────────────────────────────────────────────────── */}
-      <div
-        style={fadeUp(0.1)}
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
-      >
-        <div className="overflow-x-auto">
-          {/* Wrapper with fixed room column + scrollable timeline */}
-          <div style={{ minWidth: ROOM_COL_W + timelineW + "px" }}>
-
-            {/* ── Header row ──────────────────────────────────────────── */}
-            <div className="flex border-b border-gray-100 bg-gray-50/80 sticky top-0 z-10">
-              {/* Room header */}
-              <div
-                className="shrink-0 flex items-center px-5 py-3 border-r border-gray-100"
-                style={{ width: ROOM_COL_W }}
-              >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                  Room Details
-                </span>
-              </div>
-
-              {/* Day columns */}
-              <div className="flex">
-                {Array.from({ length: daysInMonth }, (_, i) => {
-                  const { weekday, day } = getDayInfo(i + 1);
-                  const isToday = day === todayDay;
-                  return (
-                    <div
-                      key={day}
-                      className={`flex flex-col items-center justify-center py-3 border-l border-gray-100 ${isToday ? "bg-blue-50" : ""}`}
-                      style={{ width: CELL_W }}
-                    >
-                      <span
-                        className={`text-[9px] font-bold uppercase tracking-wide ${isToday ? "text-[#0052CC]" : "text-gray-400"}`}
-                      >
-                        {weekday}
-                      </span>
-                      {isToday ? (
-                        <span className="mt-0.5 w-6 h-6 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-sm font-bold leading-none">
-                          {day}
-                        </span>
-                      ) : (
-                        <span className="mt-0.5 text-sm font-bold text-gray-700">{day}</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* ── Room rows ─────────────────────────────────────────── */}
-            {ROOMS.map((room, roomIdx) => {
-              const roomBookings = BOOKINGS.filter((b) => b.roomId === room.id);
-              return (
+      {/* ── Loader / Error / Grid Calendar ──────────────────────────────── */}
+      {loading ? (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-20 flex flex-col items-center justify-center">
+          <Loader2 className="w-10 h-10 text-[#0052CC] animate-spin" />
+          <p className="text-sm text-gray-400 mt-2">Loading calendar grid...</p>
+        </div>
+      ) : error ? (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-16 flex flex-col items-center justify-center">
+          <AlertCircle className="w-10 h-10 text-rose-500" />
+          <h3 className="text-base font-bold text-gray-900 mt-3">Error Loading Calendar</h3>
+          <p className="text-sm text-gray-500 mt-1 max-w-sm text-center">{error}</p>
+          <button
+            onClick={fetchData}
+            className="mt-4 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl"
+          >
+            Retry
+          </button>
+        </div>
+      ) : rooms.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-20 flex flex-col items-center justify-center text-center">
+          <BedDouble className="w-12 h-12 text-gray-300" />
+          <h3 className="text-base font-bold text-gray-900 mt-3">No Rooms Configured</h3>
+          <p className="text-sm text-gray-400 mt-1 max-w-xs">
+            Configure rooms in the Room Inventory page first to display occupancy blocks.
+          </p>
+        </div>
+      ) : (
+        <div
+          style={fadeUp(0.1)}
+          className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
+        >
+          <div className="overflow-x-auto">
+            <div style={{ minWidth: ROOM_COL_W + timelineW + "px" }}>
+              {/* Header row */}
+              <div className="flex border-b border-gray-100 bg-gray-50/80 sticky top-0 z-10">
                 <div
-                  key={room.id}
-                  className="flex border-b border-gray-100 last:border-0 hover:bg-gray-50/30 transition-colors group"
-                  style={{
-                    minHeight: 72,
-                    animation: `fade-slide-up 0.5s cubic-bezier(0.22,1,0.36,1) ${0.12 + roomIdx * 0.07}s both`,
-                  }}
+                  className="shrink-0 flex items-center px-5 py-3 border-r border-gray-100 bg-gray-50"
+                  style={{ width: ROOM_COL_W }}
                 >
-                  {/* Room info */}
-                  <div
-                    className="shrink-0 px-5 flex flex-col justify-center border-r border-gray-100"
-                    style={{ width: ROOM_COL_W, minHeight: 72 }}
-                  >
-                    <p className="text-sm font-bold text-gray-900">{room.number}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{room.type}</p>
-                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    Room Details
+                  </span>
+                </div>
 
-                  {/* Timeline area */}
-                  <div className="relative flex-1" style={{ width: timelineW, minHeight: 72 }}>
-                    {/* Background day cells (for click and hover) */}
-                    <div className="absolute inset-0 flex">
-                      {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-                        const isToday = day === todayDay;
-                        const covered = roomBookings.some(
-                          (b) => day >= b.startDay && day <= b.endDay
-                        );
-                        return (
-                          <div
-                            key={day}
-                            className={`h-full border-l border-gray-100 ${isToday ? "bg-blue-50/30" : ""} ${
-                              !covered ? "cursor-pointer hover:bg-[#0052CC]/5 transition-colors" : ""
-                            }`}
-                            style={{ width: CELL_W }}
-                            onClick={() => !covered && setNewBooking({ roomId: room.id, day })}
-                            title={!covered ? `Add booking — Room ${room.number}, Oct ${day}` : undefined}
-                          />
-                        );
-                      })}
+                <div className="flex">
+                  {Array.from({ length: daysInMonth }, (_, i) => {
+                    const { weekday, day } = getDayInfo(i + 1);
+                    const isToday = day === todayDay;
+                    return (
+                      <div
+                        key={day}
+                        className={`flex flex-col items-center justify-center py-3 border-l border-gray-100 ${isToday ? "bg-blue-50" : ""}`}
+                        style={{ width: CELL_W }}
+                      >
+                        <span
+                          className={`text-[9px] font-bold uppercase tracking-wide ${isToday ? "text-[#0052CC]" : "text-gray-400"}`}
+                        >
+                          {weekday}
+                        </span>
+                        {isToday ? (
+                          <span className="mt-0.5 w-6 h-6 rounded-full bg-[#0052CC] text-white flex items-center justify-center text-sm font-bold leading-none">
+                            {day}
+                          </span>
+                        ) : (
+                          <span className="mt-0.5 text-sm font-bold text-gray-700">{day}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Room rows */}
+              {rooms.map((room, roomIdx) => {
+                // Filter and compute relative startDay/endDay for active month
+                const roomBookings = bookings
+                  .filter((b) => b.room_details?.id === room.id && b.status !== "cancelled")
+                  .map((b) => {
+                    const bookingStart = new Date(b.check_in + "T00:00:00");
+                    const bookingEnd = new Date(b.check_out + "T00:00:00");
+                    const calendarStart = new Date(year, month, 1);
+                    const calendarEnd = new Date(year, month, daysInMonth);
+
+                    if (bookingStart > calendarEnd || bookingEnd < calendarStart) {
+                      return null;
+                    }
+
+                    const startDay = bookingStart < calendarStart ? 1 : bookingStart.getDate();
+                    const endDay = bookingEnd > calendarEnd ? daysInMonth : bookingEnd.getDate();
+
+                    let statusKey = b.status;
+                    if (b.status === "checked_out") {
+                      statusKey = "completed";
+                    } else if (b.status === "checked_in") {
+                      statusKey = "checked-in";
+                    }
+
+                    return {
+                      id: b.id,
+                      roomId: room.id,
+                      guest: b.guest_name || "Guest",
+                      initials: (b.guest_name || "G").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2),
+                      status: statusKey,
+                      startDay,
+                      endDay,
+                      amount: `$${parseFloat(b.total_price || 0).toFixed(2)}`,
+                      ref: b.booking_reference,
+                      checkIn: b.check_in,
+                      checkOut: b.check_out,
+                      detailId: b.id,
+                    };
+                  })
+                  .filter(Boolean);
+
+                return (
+                  <div
+                    key={room.id}
+                    className="flex border-b border-gray-100 last:border-0 hover:bg-gray-50/30 transition-colors group"
+                    style={{
+                      minHeight: 72,
+                      animation: `fade-slide-up 0.5s cubic-bezier(0.22,1,0.36,1) ${0.12 + roomIdx * 0.05}s both`,
+                    }}
+                  >
+                    <div
+                      className="shrink-0 px-5 flex flex-col justify-center border-r border-gray-100 bg-white"
+                      style={{ width: ROOM_COL_W, minHeight: 72 }}
+                    >
+                      <p className="text-sm font-bold text-gray-900">Room {room.number}</p>
+                      <p className="text-xs text-gray-400 mt-0.5 uppercase font-medium">{room.type}</p>
                     </div>
 
-                    {/* Booking bars absolutely positioned over cells */}
-                    {roomBookings.map((booking) => (
-                      <BookingBar
-                        key={booking.id}
-                        booking={booking}
-                        totalDays={daysInMonth}
-                        onSelect={() => setSelectedBooking(booking)}
-                      />
-                    ))}
+                    <div className="relative flex-1" style={{ width: timelineW, minHeight: 72 }}>
+                      {/* Background cells */}
+                      <div className="absolute inset-0 flex">
+                        {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
+                          const isToday = day === todayDay;
+                          const covered = roomBookings.some(
+                            (b) => day >= b.startDay && day <= b.endDay
+                          );
+                          return (
+                            <div
+                              key={day}
+                              className={`h-full border-l border-gray-100 ${isToday ? "bg-blue-50/30" : ""} ${
+                                !covered ? "cursor-pointer hover:bg-[#0052CC]/5 transition-colors" : ""
+                              }`}
+                              style={{ width: CELL_W }}
+                              onClick={() => !covered && setNewBooking({ roomId: room.id, day })}
+                              title={!covered ? `Add booking — Room ${room.number}, Oct ${day}` : undefined}
+                            />
+                          );
+                        })}
+                      </div>
+
+                      {/* Booking bars */}
+                      {roomBookings.map((booking) => (
+                        <BookingBar
+                          key={booking.id}
+                          booking={booking}
+                          totalDays={daysInMonth}
+                          onSelect={() => setSelectedBooking(booking)}
+                        />
+                      ))}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* ── Stat Cards ───────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           icon={BedDouble}
           label="Occupancy Rate"
-          value="84.2%"
+          value={stats.occupancyRate}
           iconBg="bg-blue-50"
           iconColor="text-[#0052CC]"
           delay={0.28}
@@ -563,7 +670,7 @@ export default function ReservationsCalendarPage() {
         <StatCard
           icon={LogIn}
           label="Arrivals Today"
-          value="12"
+          value={stats.arrivalsToday}
           iconBg="bg-emerald-50"
           iconColor="text-emerald-600"
           delay={0.34}
@@ -571,7 +678,7 @@ export default function ReservationsCalendarPage() {
         <StatCard
           icon={Star}
           label="VIP Guests"
-          value="04"
+          value={stats.vipGuests}
           iconBg="bg-violet-50"
           iconColor="text-violet-600"
           delay={0.40}
@@ -579,7 +686,7 @@ export default function ReservationsCalendarPage() {
         <StatCard
           icon={AlertTriangle}
           label="Maint. Alerts"
-          value="02"
+          value={stats.maintenanceAlerts}
           iconBg="bg-rose-50"
           iconColor="text-rose-500"
           delay={0.46}
@@ -597,9 +704,13 @@ export default function ReservationsCalendarPage() {
         <NewBookingModal
           roomId={newBooking.roomId}
           day={newBooking.day}
+          month={month}
+          year={year}
+          rooms={rooms}
           onClose={() => setNewBooking(null)}
         />
       )}
     </div>
   );
 }
+

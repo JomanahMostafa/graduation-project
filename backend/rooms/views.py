@@ -16,6 +16,7 @@ class RoomViewSet(viewsets.ModelViewSet):
     # Default permissions are authenticated; override per action for public read
     permission_classes = [permissions.IsAuthenticated]
     lookup_field = 'number'
+    search_fields = ['number', 'type', 'description']
     
     def get_serializer_class(self):
         return RoomSerializer

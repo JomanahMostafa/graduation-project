@@ -21,11 +21,13 @@ import GeneralSettingsPage from "./pages/settings/GeneralSettingsPage";
 import PricingSettingsPage from "./pages/settings/PricingSettingsPage";
 import NotificationSettingsPage from "./pages/settings/NotificationSettingsPage";
 import ComingSoonPage from "./pages/ComingSoonPage";
+import LoginPage from "./pages/LoginPage";
 import "./index.css";
 
 export default function App() {
   return (
     <Routes>
+      <Route path="login" element={<LoginPage />} />
       <Route element={<AppShell />}>
         <Route index element={<DashboardPage />} />
         <Route path="rooms" element={<RoomsPage />} />
@@ -34,7 +36,7 @@ export default function App() {
         <Route path="reservations/calendar" element={<ReservationsCalendarPage />} />
         <Route path="reservations/:id" element={<ReservationDetailPage />} />
         <Route path="guests" element={<GuestsPage />} />
-        <Route path="guests/:slug" element={<GuestProfilePage />} />
+        <Route path="guests/:id" element={<GuestProfilePage />} />
         <Route path="payment" element={<PaymentPage />} />
         <Route path="payment/:slug" element={<PaymentSettlementPage />} />
         <Route path="staff" element={<StaffPage />} />

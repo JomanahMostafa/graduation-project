@@ -9,44 +9,64 @@ import {
   Sparkles,
   Eye,
   ShieldCheck,
+  Loader2
 } from 'lucide-react';
+import { api } from '../utils/api';
 
 /* ─── Data ────────────────────────────────────────────────────────────────── */
 const ROOM_TYPES = [
-  { value: 'standard',  label: 'Standard Twin',      maxPrice: 200 },
-  { value: 'deluxe',    label: 'Deluxe King Suite',   maxPrice: 230 },
-  { value: 'suite',     label: 'Penthouse Suite',     maxPrice: 800 },
+  { value: 'single',       label: 'Single Room',        maxPrice: 200,   defaultCapacity: 1 },
+  { value: 'double',       label: 'Double Room',        maxPrice: 300,   defaultCapacity: 2 },
+  { value: 'triple',       label: 'Triple Room',        maxPrice: 400,   defaultCapacity: 3 },
+  { value: 'suite',        label: 'Suite',              maxPrice: 800,   defaultCapacity: 4 },
+  { value: 'family',       label: 'Family Room',        maxPrice: 500,   defaultCapacity: 5 },
+  { value: 'deluxe',       label: 'Deluxe Room',        maxPrice: 600,   defaultCapacity: 2 },
+  { value: 'presidential', label: 'Presidential Suite', maxPrice: 1500,  defaultCapacity: 6 },
 ];
 
-const AMENITIES = ['WiFi', 'AC', 'TV', 'Mini Bar'];
+const AMENITIES = ['WiFi', 'AC', 'TV', 'Mini Bar', 'Rain Shower', 'Gym Access', 'Parking'];
 
-/* ─── Animation helpers (inline styles for stagger) ─────────────────────── */
+/* ─── Animation helpers ──────────────────────────────────────────────────── */
 const fadeUp = (delay = 0) => ({
   animation: `fade-slide-up 0.55s cubic-bezier(0.22,1,0.36,1) ${delay}s both`,
 });
 
-/* ─── Page ────────────────────────────────────────────────────────────────── */
 export default function AddRoomPage() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    roomNumber: '304',
-    roomType:   'deluxe',
-    floor:      '3',
-    basePrice:  '249.00',
+    number: '',
+    type: 'single',
+    floor: '1',
+    price: '99.00',
+    capacity: '1',
     description: '',
-    amenities:  ['WiFi', 'AC'],
+    amenities: ['WiFi', 'AC'],
   });
 
   const [dragOver, setDragOver] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   /* Live validation */
-  const selectedType = ROOM_TYPES.find(t => t.value === form.roomType);
-  const priceValue   = parseFloat(form.basePrice) || 0;
-  const priceError   = priceValue > (selectedType?.maxPrice ?? Infinity);
+  const selectedType = ROOM_TYPES.find(t => t.value === form.type);
+  const priceValue = parseFloat(form.price) || 0;
+  const priceError = priceValue > (selectedType?.maxPrice ?? Infinity);
 
-  const set = (key) => (e) =>
-    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  const set = (key) => (e) => {
+    const val = e.target.value;
+    setForm((prev) => {
+      const next = { ...prev, [key]: val };
+      // Auto-update default capacity if room type changes
+      if (key === 'type') {
+        const typeInfo = ROOM_TYPES.find(t => t.value === val);
+        if (typeInfo) {
+          next.capacity = typeInfo.defaultCapacity.toString();
+        }
+      }
+      return next;
+    });
+  };
 
   const toggleAmenity = (a) =>
     setForm((prev) => ({
@@ -55,6 +75,37 @@ export default function AddRoomPage() {
         ? prev.amenities.filter((x) => x !== a)
         : [...prev.amenities, a],
     }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (priceError) return;
+    setError("");
+    setSaving(true);
+
+    try {
+      const payload = {
+        number: form.number,
+        type: form.type,
+        floor: parseInt(form.floor, 10),
+        price: parseFloat(form.price),
+        capacity: parseInt(form.capacity, 10),
+        description: form.description,
+        amenities: form.amenities.join(", "),
+        wifi_available: form.amenities.includes("WiFi"),
+        ac_available: form.amenities.includes("AC"),
+        has_balcony: form.amenities.includes("Balcony") || false,
+        has_sea_view: form.amenities.includes("Sea View") || false,
+      };
+
+      await api.post("rooms/", payload);
+      navigate('/rooms');
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Failed to create room profile. Ensure the room number is unique.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   /* shared input base classes */
   const inputBase =
@@ -66,7 +117,7 @@ export default function AddRoomPage() {
   return (
     <div className="space-y-6 pb-10">
 
-      {/* ── Breadcrumb ──────────────────────────────────────────────────── */}
+      {/* Breadcrumb */}
       <div style={fadeUp(0)} className="flex items-center gap-1.5 text-sm">
         <span className="text-gray-500 cursor-pointer hover:text-gray-700 transition-colors"
           onClick={() => navigate('/rooms')}>
@@ -76,7 +127,7 @@ export default function AddRoomPage() {
         <span className="text-[#0052CC] font-medium">Add New Room</span>
       </div>
 
-      {/* ── Title ───────────────────────────────────────────────────────── */}
+      {/* Title */}
       <div style={fadeUp(0.06)}>
         <h1 className="text-[2rem] font-bold text-gray-900 tracking-tight leading-tight">
           Create Room Profile
@@ -86,11 +137,16 @@ export default function AddRoomPage() {
         </p>
       </div>
 
-      {/* ── Main Form Card ──────────────────────────────────────────────── */}
-      <div
-        style={fadeUp(0.12)}
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-6"
-      >
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 text-red-800 rounded-2xl flex items-center gap-3 text-xs sm:text-sm">
+          <AlertCircle className="w-5 h-5 shrink-0 text-red-600" />
+          <div>{error}</div>
+        </div>
+      )}
+
+      {/* Main Form Card */}
+      <form onSubmit={handleSubmit} style={fadeUp(0.12)} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-6">
+        
         {/* Row 1: Room Number + Room Type */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
@@ -99,8 +155,9 @@ export default function AddRoomPage() {
             </label>
             <input
               type="text"
-              value={form.roomNumber}
-              onChange={set('roomNumber')}
+              required
+              value={form.number}
+              onChange={set('number')}
               placeholder="e.g. 304"
               className={inputNormal}
             />
@@ -112,8 +169,8 @@ export default function AddRoomPage() {
             </label>
             <div className="relative">
               <select
-                value={form.roomType}
-                onChange={set('roomType')}
+                value={form.type}
+                onChange={set('type')}
                 className={`${inputNormal} appearance-none pr-9 cursor-pointer`}
               >
                 {ROOM_TYPES.map((t) => (
@@ -127,17 +184,33 @@ export default function AddRoomPage() {
           </div>
         </div>
 
-        {/* Row 2: Floor + Base Price */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {/* Row 2: Floor + Capacity + Price */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
               Floor
             </label>
             <input
               type="number"
+              required
               value={form.floor}
               onChange={set('floor')}
               min={1}
+              className={inputNormal}
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              Capacity (Guests)
+            </label>
+            <input
+              type="number"
+              required
+              value={form.capacity}
+              onChange={set('capacity')}
+              min={1}
+              max={10}
               className={inputNormal}
             />
           </div>
@@ -152,8 +225,9 @@ export default function AddRoomPage() {
               </span>
               <input
                 type="number"
-                value={form.basePrice}
-                onChange={set('basePrice')}
+                required
+                value={form.price}
+                onChange={set('price')}
                 min={0}
                 step={0.01}
                 className={`${priceError ? inputError : inputNormal} pl-7`}
@@ -183,13 +257,12 @@ export default function AddRoomPage() {
                   onClick={() => toggleAmenity(amenity)}
                   className={[
                     'flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium',
-                    'transition-all duration-200 active:scale-95 select-none',
+                    'transition-all duration-200 active:scale-95 select-none cursor-pointer',
                     checked
                       ? 'border-[#0052CC] bg-[#EEF4FF] text-[#0052CC]'
                       : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300',
                   ].join(' ')}
                 >
-                  {/* Checkbox indicator */}
                   <span
                     className={[
                       'w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-all duration-150',
@@ -251,28 +324,30 @@ export default function AddRoomPage() {
         <div className="flex items-center justify-end gap-4 pt-1">
           <button
             type="button"
+            disabled={saving}
             onClick={() => navigate('/rooms')}
-            className="px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors rounded-xl hover:bg-gray-100 active:scale-95"
+            className="px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors rounded-xl hover:bg-gray-100 active:scale-95 cursor-pointer"
           >
             Cancel
           </button>
           <button
-            type="button"
-            disabled={priceError}
+            type="submit"
+            disabled={priceError || saving}
             className={[
               'px-8 py-2.5 text-white text-sm font-semibold rounded-xl',
-              'shadow-sm active:scale-[0.98] transition-all duration-200',
-              priceError
+              'shadow-sm active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer',
+              priceError || saving
                 ? 'bg-[#0052CC]/40 cursor-not-allowed'
                 : 'bg-[#0052CC] hover:bg-[#0047b3] shadow-blue-900/10',
             ].join(' ')}
           >
+            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             Save Room
           </button>
         </div>
-      </div>
+      </form>
 
-      {/* ── Bottom Feature Cards ─────────────────────────────────────────── */}
+      {/* Bottom Feature Cards */}
       <div
         style={fadeUp(0.22)}
         className="grid grid-cols-1 sm:grid-cols-3 gap-4"

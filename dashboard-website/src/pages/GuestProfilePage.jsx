@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,55 +23,48 @@ import {
   TrendingUp,
   Droplets,
   Wind,
+  Loader2,
+  AlertCircle,
+  ShieldAlert,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../utils/api";
 
 /* ─── Animation helper ────────────────────────────────────────────────────── */
 const fadeUp = (delay = 0) => ({
   animation: `fade-slide-up 0.5s cubic-bezier(0.22,1,0.36,1) ${delay}s both`,
 });
 
-/* ─── Stay history data ───────────────────────────────────────────────────── */
-const STAYS = [
-  {
-    id: "s1",
-    room: "Presidential Suite",
-    type: "Suite — King Bed",
-    dates: "Oct 12 – Oct 15, 2023",
-    nights: 3,
-    amount: "$3,240.00",
-    status: "completed",
-  },
-  {
-    id: "s2",
-    room: "Garden Loft 103",
-    type: "Loft — Queen Bed",
-    dates: "Jul 05 – Jul 09, 2023",
-    nights: 4,
-    amount: "$2,860.00",
-    status: "completed",
-  },
-  {
-    id: "s3",
-    room: "Executive Suite 402",
-    type: "Suite — King Bed",
-    dates: "Dec 20 – Dec 24, 2023",
-    nights: 4,
-    amount: "$3,840.00",
-    status: "upcoming",
-  },
-];
-
 const STAY_STATUS = {
-  completed: {
+  checked_out: {
     label: "Completed",
     cls: "bg-emerald-50 text-emerald-700 border border-emerald-200",
     dot: "bg-emerald-500",
   },
-  upcoming: {
+  checked_in: {
+    label: "In House",
+    cls: "bg-orange-50 text-orange-700 border border-orange-200",
+    dot: "bg-orange-500",
+  },
+  confirmed: {
     label: "Upcoming",
     cls: "bg-blue-50 text-blue-700 border border-blue-200",
     dot: "bg-[#0052CC]",
+  },
+  pending: {
+    label: "Pending",
+    cls: "bg-purple-50 text-purple-700 border border-purple-200",
+    dot: "bg-purple-500",
+  },
+  cancelled: {
+    label: "Cancelled",
+    cls: "bg-rose-50 text-rose-700 border border-rose-200",
+    dot: "bg-rose-500",
+  },
+  no_show: {
+    label: "No Show",
+    cls: "bg-amber-50 text-amber-700 border border-amber-200",
+    dot: "bg-amber-500",
   },
 };
 
@@ -113,14 +106,71 @@ function PrefItem({ icon: Icon, iconBg, iconColor, label, detail, warning }) {
   );
 }
 
-/* ─── Internal note card ──────────────────────────────────────────────────── */
-function NoteCard({ dept, deptColor, deptBg, text }) {
+/* ─── Note Edit Modal ─────────────────────────────────────────────────────── */
+function NoteEditModal({ initialNotes, onClose, onSave }) {
+  const [notes, setNotes] = useState(initialNotes || "");
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    await onSave(notes);
+    setSaving(false);
+    onClose();
+  };
+
   return (
-    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:bg-gray-100/60 transition-colors">
-      <span className={`inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${deptBg} ${deptColor} mb-2`}>
-        {dept}
-      </span>
-      <p className="text-xs text-gray-600 leading-relaxed">{text}</p>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <button
+        type="button"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm border-0 appearance-none cursor-default w-full h-full"
+        onClick={onClose}
+        aria-label="Close"
+      />
+      <div
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden"
+        style={{ animation: "fade-slide-up 0.2s cubic-bezier(0.22,1,0.36,1) both" }}
+      >
+        <div className="bg-[#0052CC] px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <MessageSquare className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-200">Notes Manager</p>
+              <h3 className="text-lg font-bold text-white">Edit Guest Notes</h3>
+            </div>
+          </div>
+        </div>
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Internal Notes</label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows="5"
+              placeholder="Enter special preferences, allergies, or restrictions..."
+              className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#0052CC]/25 focus:outline-none resize-none"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-sm transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#0047b3] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-1.5"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

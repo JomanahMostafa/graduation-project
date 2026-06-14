@@ -31,15 +31,16 @@ export default function Step5Confirm() {
 
       const result = await registerHotel({
         hotel_name: fields.hotelName,
-        city: fields.city,
-        country: fields.country,
-        num_rooms: parseInt(fields.rooms, 10),
+        hotel_email: fields.email,
+        hotel_phone: fields.phone,
+        hotel_city: fields.city,
+        hotel_country: fields.country,
+        plan_name: fields.planId, // maps to 'basic', 'pro', or 'enterprise'
         owner_first_name: fields.firstName,
         owner_last_name: fields.lastName,
-        email: fields.email,
-        phone: fields.phone,
-        password: fields.password,
-        plan_id: fields.planId,
+        owner_email: fields.email,
+        owner_password: fields.password,
+        // Pass stripe price/payment info as additional metadata
         billing: fields.billing,
         stripe_price_id: stripePrice,
         payment_method_id: fields.paymentMethodId,

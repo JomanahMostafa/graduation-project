@@ -5,13 +5,72 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { navigationItems } from "../data/navigation";
-import { userProfile } from "../data/mockData";
+
+function decodeJwt(token) {
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      window
+        .atob(base64)
+        .split("")
+        .map(function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        })
+        .join("")
+    );
+    return JSON.parse(jsonPayload);
+  } catch (e) {
+    return null;
+  }
+}
 
 export default function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isLg = useMediaQuery("(min-width: 1024px)");
   const { pathname } = useLocation();
   const navigate = useNavigate();
+
+  const [user, setUser] = useState({
+    name: "Loading...",
+    role: "",
+    avatar: "U",
+    avatarUrl: null
+  });
+
+  const accessToken = localStorage.getItem("pms_access_token");
+
+  useEffect(() => {
+    if (!accessToken) {
+      navigate("/login");
+      return;
+    }
+
+    const decoded = decodeJwt(accessToken);
+    if (decoded) {
+      const nameParts = decoded.full_name ? decoded.full_name.split(" ") : [];
+      const initials = nameParts
+        .map((p) => p[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase() || "U";
+
+      setUser({
+        name: decoded.full_name || decoded.email || "Hotel Owner",
+        role: decoded.role ? decoded.role.toUpperCase() : "STAFF",
+        avatar: initials,
+        avatarUrl: null,
+      });
+    } else {
+      navigate("/login");
+    }
+  }, [accessToken, navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("pms_access_token");
+    localStorage.removeItem("pms_refresh_token");
+    navigate("/login");
+  };
 
   const sidebarVariant = pathname.startsWith("/rooms")
     ? "rooms"
@@ -24,6 +83,10 @@ export default function AppShell() {
     if (isLg) setSidebarOpen(false);
   }, [isLg]);
 
+  if (!accessToken) {
+    return null;
+  }
+
   return (
     <div className="flex min-h-[100dvh] bg-[#F8F9FB] overflow-x-hidden">
       <Sidebar
@@ -32,6 +95,7 @@ export default function AppShell() {
         onClose={() => setSidebarOpen(false)}
         isDesktop={isLg}
         variant={sidebarVariant}
+        onLogout={handleLogout}
       />
 
       {sidebarOpen && !isLg && (
@@ -45,7 +109,7 @@ export default function AppShell() {
 
       <div className="flex-1 w-0 min-w-0 lg:ml-64 relative">
         <Header
-          userProfile={userProfile}
+          userProfile={user}
           onMenuClick={() => setSidebarOpen(true)}
         />
 

@@ -1,7 +1,9 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action, permission_classes
 from rest_framework.response import Response
-from django.db.models import Q
+from django.db.models import Q, Count, Sum, Exists, OuterRef, Value, DecimalField
+from django.db.models.functions import Coalesce
+from django.utils import timezone
 from .models import Guest
 from .serializers import GuestSerializer, GuestListSerializer, GuestCreateSerializer
 from bookings.models import Booking
@@ -43,6 +45,50 @@ class GuestViewSet(viewsets.ModelViewSet):
         email = self.request.query_params.get('email', None)
         if email:
             queryset = queryset.filter(email__icontains=email)
+        
+        # Filter by is_vip
+        is_vip = self.request.query_params.get('is_vip', None)
+        if is_vip is not None:
+            queryset = queryset.filter(is_vip=is_vip.lower() == 'true')
+
+        # Filter by is_blacklisted
+        is_blacklisted = self.request.query_params.get('is_blacklisted', None)
+        if is_blacklisted is not None:
+            queryset = queryset.filter(is_blacklisted=is_blacklisted.lower() == 'true')
+
+        # Filter by status (active, checked_out, returning)
+        status_filter = self.request.query_params.get('status', None)
+        if status_filter:
+            today = timezone.now().date()
+            if status_filter.lower() == 'active':
+                queryset = queryset.filter(
+                    bookings__status='checked_in',
+                    bookings__check_in__lte=today,
+                    bookings__check_out__gte=today
+                ).distinct()
+            elif status_filter.lower() == 'checked_out':
+                queryset = queryset.filter(bookings__status='checked_out').distinct()
+            elif status_filter.lower() == 'returning':
+                queryset = queryset.annotate(num_bookings=Count('bookings')).filter(num_bookings__gt=1)
+
+        # Annotate with stays count, total spent, and is_active flag
+        today = timezone.now().date()
+        active_booking_exists = Booking.objects.filter(
+            guest=OuterRef('pk'),
+            status='checked_in',
+            check_in__lte=today,
+            check_out__gte=today
+        )
+        
+        queryset = queryset.annotate(
+            stays_count=Count('bookings', filter=Q(bookings__status='checked_out')),
+            total_spent=Coalesce(
+                Sum('bookings__total_price', filter=Q(bookings__status='checked_out')),
+                Value(0.00),
+                output_field=DecimalField(max_digits=10, decimal_places=2)
+            ),
+            is_active=Exists(active_booking_exists)
+        )
         
         return queryset
     
