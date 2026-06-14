@@ -74,20 +74,6 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
-            <div className="inline-flex items-center gap-3 rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-950/10">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />{" "}
-              {t("trustedBy")}
-            </div>
-            <div className="flex items-center gap-3">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <span
-                  key={index}
-                  className="h-9 w-9 rounded-full border border-white bg-slate-900/10 ring-1 ring-slate-200"
-                />
-              ))}
-            </div>
-          </div>
         </motion.div>
       </div>
     </section>

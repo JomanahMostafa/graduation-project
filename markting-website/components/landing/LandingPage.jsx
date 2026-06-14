@@ -1,8 +1,7 @@
 "use client";
 
-import Navbar from "./Navbar";
+import Navbar from "@/components/home/Navbar";
 import Hero from "./Hero";
-import TrustSection from "./TrustSection";
 import LeadForm from "./LeadForm";
 import FeaturesGrid from "./FeaturesGrid";
 
@@ -12,9 +11,6 @@ export default function LandingPage() {
       <Navbar />
       <main className="space-y-16 pb-20">
         <Hero />
-        <section id="solutions">
-          <TrustSection />
-        </section>
         <section
           id="product"
           className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"

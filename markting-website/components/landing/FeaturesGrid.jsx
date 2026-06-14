@@ -69,38 +69,6 @@ export default function FeaturesGrid() {
           })}
         </div>
       </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.55, delay: 0.08 }}
-        className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet-700 via-indigo-600 to-slate-950 p-8 text-white shadow-card"
-      >
-        <div className="rounded-[1.75rem] bg-white/10 p-6">
-          <p className="text-sm uppercase tracking-[0.3em] text-[#93C5FD]">
-            {t("customerStoryBadge")}
-          </p>
-          <h3 className="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            {t("customerStoryQuote")}
-          </h3>
-          <p className="mt-4 text-sm leading-7 text-slate-200/90">
-            {t("customerStoryDesc")}
-          </p>
-
-          <div className="mt-6 flex items-center gap-4 border-t border-white/10 pt-6">
-            <div className="flex h-12 w-12 items-center justify-center rounded-3xl bg-white/15 text-white">
-              MT
-            </div>
-            <div>
-              <p className="font-semibold text-white">{t("customerStoryAuthor")}</p>
-              <p className="text-sm text-slate-200/80">
-                {t("customerStoryRole")}
-              </p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
     </aside>
   );
 }
