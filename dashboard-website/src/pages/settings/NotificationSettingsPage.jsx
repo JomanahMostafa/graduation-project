@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Calendar, Package, Settings2, Zap } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Calendar, Package, Settings2, Zap, CheckCircle2 } from "lucide-react";
 import ToggleSwitch from "../../components/ToggleSwitch";
 
 const reservationRows = [
@@ -12,12 +12,23 @@ const opsRows = [
   { id: "gm", title: "Guest messages", desc: "Unread concierge or in-app chat." },
 ];
 
+const initialMap = {
+  nb: { email: true, sms: true, push: false },
+  cx: { email: true, sms: false, push: true },
+  li: { email: false, sms: false, push: true },
+  gm: { email: true, sms: true, push: true },
+};
+
 export default function NotificationSettingsPage() {
-  const [map, setMap] = useState({
-    nb: { email: true, sms: true, push: false },
-    cx: { email: true, sms: false, push: true },
-    li: { email: false, sms: false, push: true },
-    gm: { email: true, sms: true, push: true },
+  const [success, setSuccess] = useState(false);
+  const [map, setMap] = useState(() => {
+    const saved = localStorage.getItem("gp_notifications_map");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (err) {}
+    }
+    return initialMap;
   });
 
   const setChannel = (row, channel, v) => {
@@ -25,6 +36,28 @@ export default function NotificationSettingsPage() {
       ...prev,
       [row]: { ...prev[row], [channel]: v },
     }));
+  };
+
+  // Listen for Save event from SettingsLayout
+  useEffect(() => {
+    const handleSave = () => {
+      localStorage.setItem("gp_notifications_map", JSON.stringify(map));
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 4000);
+    };
+
+    window.addEventListener("settings-save", handleSave);
+    return () => window.removeEventListener("settings-save", handleSave);
+  }, [map]);
+
+  const activeChannelsString = () => {
+    const channels = new Set();
+    Object.values(map).forEach((chMap) => {
+      if (chMap.email) channels.add("Email");
+      if (chMap.sms) channels.add("SMS");
+      if (chMap.push) channels.add("Push");
+    });
+    return channels.size > 0 ? Array.from(channels).join(", ") : "None";
   };
 
   return (
@@ -36,6 +69,13 @@ export default function NotificationSettingsPage() {
         </p>
       </div>
 
+      {success && (
+        <div className="p-4 bg-emerald-50 text-emerald-800 text-sm font-semibold rounded-2xl flex items-center gap-2 border border-emerald-100 shadow-sm animate-fade-in animate-pulse">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          Notification settings saved successfully!
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <aside className="rounded-2xl border border-gray-100/80 bg-white p-4 shadow-sm sm:p-6 lg:col-span-1">
           <h2 className="text-lg font-bold text-gray-900">Quick overview</h2>
@@ -43,7 +83,7 @@ export default function NotificationSettingsPage() {
             <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-[#F8F9FB]/60 p-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Active channels</p>
-                <p className="mt-1 text-sm font-semibold text-gray-900">Email, SMS</p>
+                <p className="mt-1 text-sm font-semibold text-gray-900">{activeChannelsString()}</p>
               </div>
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#0052CC]">
                 <Settings2 className="h-5 w-5" />

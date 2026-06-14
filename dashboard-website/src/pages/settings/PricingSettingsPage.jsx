@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { Plus, Sun, Snowflake } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Plus, Sun, Snowflake, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import ToggleSwitch from "../../components/ToggleSwitch";
+import { api } from "../../utils/api";
 
 const roomRates = [
   {
@@ -27,9 +28,89 @@ const roomRates = [
 ];
 
 export default function PricingSettingsPage() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+
+  const [taxRate, setTaxRate] = useState("12.5");
+  const [tourismLevy, setTourismLevy] = useState("15.00");
   const [earlyBird, setEarlyBird] = useState(true);
   const [longStay, setLongStay] = useState(false);
   const [includeTax, setIncludeTax] = useState(true);
+
+  // Load settings on mount
+  useEffect(() => {
+    const loadSettings = async () => {
+      setLoading(true);
+      try {
+        // Fetch occupancy tax from backend hotel settings
+        const hotel = await api.get("hotel/");
+        setTaxRate(hotel.tax_rate !== undefined ? String(hotel.tax_rate) : "12.5");
+
+        // Load other rules from localStorage
+        const savedLevy = localStorage.getItem("gp_pricing_levy");
+        if (savedLevy) setTourismLevy(savedLevy);
+
+        const savedEarly = localStorage.getItem("gp_pricing_early_bird");
+        if (savedEarly) setEarlyBird(savedEarly === "true");
+
+        const savedLong = localStorage.getItem("gp_pricing_long_stay");
+        if (savedLong) setLongStay(savedLong === "true");
+
+        const savedIncTax = localStorage.getItem("gp_pricing_inc_tax");
+        if (savedIncTax) setIncludeTax(savedIncTax === "true");
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load pricing configurations.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadSettings();
+  }, []);
+
+  // Listen for Save event from SettingsLayout
+  useEffect(() => {
+    const handleSave = async () => {
+      setSaving(true);
+      setError("");
+      setSuccess(false);
+      try {
+        // Post occupancy tax rate to backend
+        await api.patch("hotel/", {
+          tax_rate: parseFloat(taxRate) || 0,
+        });
+
+        // Save local configs
+        localStorage.setItem("gp_pricing_levy", tourismLevy);
+        localStorage.setItem("gp_pricing_early_bird", String(earlyBird));
+        localStorage.setItem("gp_pricing_long_stay", String(longStay));
+        localStorage.setItem("gp_pricing_inc_tax", String(includeTax));
+
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 4000);
+      } catch (err) {
+        console.error(err);
+        setError(err.message || "Failed to update pricing rules.");
+      } finally {
+        setSaving(false);
+      }
+    };
+
+    window.addEventListener("settings-save", handleSave);
+    return () => window.removeEventListener("settings-save", handleSave);
+  }, [taxRate, tourismLevy, earlyBird, longStay, includeTax]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-40 text-gray-500">
+        <Loader2 className="w-8 h-8 animate-spin text-[#0052CC] mb-2" />
+        <p className="text-sm font-semibold">Loading base rates &amp; taxes...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-w-0 space-y-6 sm:space-y-8">
@@ -39,6 +120,27 @@ export default function PricingSettingsPage() {
           Configure base rates, taxes, discounts, and seasonal yield rules.
         </p>
       </div>
+
+      {success && (
+        <div className="p-4 bg-emerald-50 text-emerald-800 text-sm font-semibold rounded-2xl flex items-center gap-2 border border-emerald-100 shadow-sm animate-fade-in animate-pulse">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          Pricing settings saved successfully!
+        </div>
+      )}
+
+      {error && (
+        <div className="p-4 bg-rose-50 text-rose-800 text-sm font-semibold rounded-2xl flex items-center gap-2 border border-rose-100 shadow-sm">
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {saving && (
+        <div className="p-4 bg-blue-50 text-[#0052CC] text-sm font-semibold rounded-2xl flex items-center gap-2 border border-blue-100 shadow-sm animate-pulse">
+          <Loader2 className="w-5 h-5 animate-spin shrink-0" />
+          Posting updated tax rate to property profile...
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <section className="rounded-2xl border border-gray-100/80 bg-white p-4 shadow-sm sm:p-6 xl:col-span-2">
@@ -125,7 +227,8 @@ export default function PricingSettingsPage() {
                 <div className="relative mt-1.5">
                   <input
                     type="text"
-                    defaultValue="12.5"
+                    value={taxRate}
+                    onChange={(e) => setTaxRate(e.target.value)}
                     className="w-full rounded-xl border border-gray-200 bg-[#F8F9FB] py-2.5 pl-3 pr-10 text-sm focus:border-[#0052CC]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/15"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">
@@ -138,7 +241,8 @@ export default function PricingSettingsPage() {
                 <div className="relative mt-1.5">
                   <input
                     type="text"
-                    defaultValue="15.00"
+                    value={tourismLevy}
+                    onChange={(e) => setTourismLevy(e.target.value)}
                     className="w-full rounded-xl border border-gray-200 bg-[#F8F9FB] py-2.5 pl-3 pr-10 text-sm focus:border-[#0052CC]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/15"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">
