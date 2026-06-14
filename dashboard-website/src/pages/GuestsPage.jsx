@@ -451,29 +451,6 @@ function AddGuestModal({ onClose, onSuccess }) {
   );
 }
 
-/* ─── Sentiment bar chart ─────────────────────────────────────────────────── */
-const BARS = [
-  { h: 40, active: false },
-  { h: 55, active: false },
-  { h: 70, active: false },
-  { h: 90, active: false },
-  { h: 100, active: true },
-];
-
-function SentimentChart() {
-  return (
-    <div className="flex items-end gap-1.5 h-16">
-      {BARS.map((b, i) => (
-        <div
-          key={i}
-          className={`flex-1 rounded-t-md transition-all duration-300 ${b.active ? "bg-[#0052CC]" : "bg-blue-200"}`}
-          style={{ height: `${b.h}%` }}
-        />
-      ))}
-    </div>
-  );
-}
-
 /* ─── Main Page ───────────────────────────────────────────────────────────── */
 export default function GuestsPage() {
   const navigate = useNavigate();
@@ -933,6 +910,7 @@ export default function GuestsPage() {
       {/* Add New Guest Modal */}
       {showAddModal && (
         <AddGuestModal onClose={() => setShowAddModal(false)} onSuccess={handleAddSuccess} />
+      )}
     </div>
   );
 }
