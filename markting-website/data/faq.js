@@ -2,8 +2,8 @@
 export const faqs = [
   {
     id: "faq1",
-    q: "What is You-Inn?",
-    a: "You-Inn is a cloud-based Property Management System designed for small and medium hotels. It covers reservations, housekeeping, billing, and analytics in one platform.",
+    q: "What is EELU-HOTEL?",
+    a: "EELU-HOTEL is a cloud-based Property Management System designed for small and medium hotels. It covers reservations, housekeeping, billing, and analytics in one platform.",
   },
   {
     id: "faq2",
@@ -13,7 +13,7 @@ export const faqs = [
   {
     id: "faq3",
     q: "Do I need technical knowledge to use it?",
-    a: "No. You-Inn is designed for hotel operators, not IT teams. The interface is clean and straightforward — if you can use a smartphone, you can use You-Inn.",
+    a: "No. EELU-HOTEL is designed for hotel operators, not IT teams. The interface is clean and straightforward — if you can use a smartphone, you can use EELU-HOTEL.",
   },
   {
     id: "faq4",
@@ -38,7 +38,7 @@ export const faqs = [
   {
     id: "faq8",
     q: "Can staff access it from mobile devices?",
-    a: "Yes. You-Inn is fully responsive and works on any web browser — desktop, tablet, or smartphone. Housekeeping staff can update tasks from their phones.",
+    a: "Yes. EELU-HOTEL is fully responsive and works on any web browser — desktop, tablet, or smartphone. Housekeeping staff can update tasks from their phones.",
   },
   {
     id: "faq9",

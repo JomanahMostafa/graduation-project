@@ -1,4 +1,4 @@
-# Grand Plaza Dashboard - Project Summary
+# EELU-HOTEL Dashboard - Project Summary
 
 ## 🎉 Project Complete!
 
@@ -495,5 +495,5 @@ Start with: `npm install && npm run dev`
 
 ---
 
-**Grand Plaza Digital Concierge Dashboard** ✨
+**EELU-HOTEL Digital Concierge Dashboard** ✨
 Made with ❤️ for modern hotel management systems

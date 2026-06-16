@@ -48,8 +48,8 @@ const TIMELINE = [
   },
   {
     year: "2026",
-    en: "Introducing You-Inn v2 — the most advanced hotel management platform ever built.",
-    ar: "إطلاق You-Inn الإصدار الثاني — أكثر منصة إدارة فنادق تطوراً تم بناؤها على الإطلاق.",
+    en: "Introducing EELU-HOTEL v2 — the most advanced hotel management platform ever built.",
+    ar: "إطلاق EELU-HOTEL الإصدار الثاني — أكثر منصة إدارة فنادق تطوراً تم بناؤها على الإطلاق.",
   },
 ];
 

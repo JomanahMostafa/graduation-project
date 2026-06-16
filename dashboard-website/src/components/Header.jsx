@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
 import { Search, Bell, MessageSquare, HelpCircle, Menu } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 function SearchField() {
+  const navigate = useNavigate();
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const query = new FormData(e.currentTarget).get('dashboard-search');
+    if (query?.trim()) {
+      navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+    }
+  };
+
   return (
-    <div className="relative w-full min-w-0">
+    <form onSubmit={handleSearch} className="relative w-full min-w-0">
       <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" />
       <input
         type="search"
@@ -12,7 +23,7 @@ function SearchField() {
         autoComplete="off"
         className="w-full pl-9 sm:pl-11 pr-3 sm:pr-4 py-2 sm:py-2.5 rounded-full bg-[#F3F5F9] border border-transparent text-xs sm:text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:bg-white focus:border-gray-200 transition-all duration-200"
       />
-    </div>
+    </form>
   );
 }
 
@@ -41,21 +52,24 @@ function AvatarCircle({ userProfile, sizeClass = 'w-10 h-10', textClass = 'text-
 }
 
 function MobileActions({ userProfile }) {
+  const navigate = useNavigate();
   return (
     <div className="flex items-center justify-end gap-0.5 shrink-0">
       <button
         type="button"
+        onClick={() => navigate('/notifications')}
         className="p-2 hover:bg-gray-100 rounded-xl relative active:scale-95"
         aria-label="Notifications"
       >
         <Bell className="w-5 h-5 text-gray-600" />
         <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full ring-2 ring-white" />
       </button>
-      <button type="button" className="p-2 hover:bg-gray-100 rounded-xl active:scale-95" aria-label="Messages">
+      <button type="button" onClick={() => navigate('/messages')} className="p-2 hover:bg-gray-100 rounded-xl active:scale-95" aria-label="Messages">
         <MessageSquare className="w-5 h-5 text-gray-600" />
       </button>
       <button
         type="button"
+        onClick={() => navigate('/support')}
         className="p-2 hover:bg-gray-100 rounded-xl active:scale-95 hidden min-[400px]:inline-flex"
         aria-label="Help"
       >
@@ -69,20 +83,22 @@ function MobileActions({ userProfile }) {
 }
 
 function DesktopActions({ userProfile }) {
+  const navigate = useNavigate();
   return (
     <div className="flex items-center justify-end gap-2 shrink-0">
       <button
         type="button"
+        onClick={() => navigate('/notifications')}
         className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors duration-200 relative active:scale-95"
         aria-label="Notifications"
       >
         <Bell className="w-5 h-5 text-gray-600" />
         <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
       </button>
-      <button type="button" className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors duration-200 active:scale-95" aria-label="Messages">
+      <button type="button" onClick={() => navigate('/messages')} className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors duration-200 active:scale-95" aria-label="Messages">
         <MessageSquare className="w-5 h-5 text-gray-600" />
       </button>
-      <button type="button" className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors duration-200 active:scale-95" aria-label="Help">
+      <button type="button" onClick={() => navigate('/support')} className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors duration-200 active:scale-95" aria-label="Help">
         <HelpCircle className="w-5 h-5 text-gray-600" />
       </button>
       <div className="flex items-center gap-3 pl-3 ml-1 border-l border-gray-200 shrink-0">

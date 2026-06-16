@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Grand Plaza Digital Concierge - Premium Hotel Management Dashboard",
+  "description": "EELU-HOTEL Digital Concierge - Premium Hotel Management Dashboard",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

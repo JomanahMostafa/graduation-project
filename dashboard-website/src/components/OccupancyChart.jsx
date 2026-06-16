@@ -54,7 +54,7 @@ export default function OccupancyChart({ data }) {
           </div>
         </div>
 
-        <ul className="w-full max-w-xs mt-3 sm:mt-4 space-y-2 sm:space-y-2.5 pt-2 border-t border-gray-100 shrink-0">
+        <ul className="w-full max-w-xs mt-3 sm:mt-4 space-y-2 sm:space-y-2.5 pt-2 border-t border-gray-100 shrink overflow-y-auto custom-scrollbar min-h-[60px] pb-2">
           {data.map((item) => (
             <li key={item.name} className="flex items-center justify-between text-xs sm:text-sm gap-2">
               <span className="flex items-center gap-2 text-gray-600 min-w-0">

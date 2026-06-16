@@ -1,5 +1,6 @@
 import React from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { getHotelName } from "../utils/auth";
 import {
   LayoutDashboard,
   Calendar,
@@ -66,7 +67,7 @@ export default function Sidebar({
           </div>
           <div className="min-w-0">
             <h1 className="text-gray-900 font-bold text-base sm:text-lg leading-tight truncate">
-              Grand Plaza
+              {getHotelName()}
             </h1>
             <p className="text-gray-500 text-[10px] font-semibold tracking-widest uppercase mt-0.5">
               Digital Concierge

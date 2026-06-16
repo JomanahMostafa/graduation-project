@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { getHotelName } from "../utils/auth";
 import {
   ArrowLeft,
   Shield,
@@ -91,8 +92,8 @@ export default function StaffRolesPage() {
             Staff Directory
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Roles &amp; Permissions</h1>
-          <p className="mt-1 text-sm text-gray-500 sm:text-base">
-            Define granular access levels for different staff categories within the Grand Plaza ecosystem.
+          <p className="text-gray-500 text-sm max-w-2xl">
+            Define granular access levels for different staff categories within the {getHotelName()} ecosystem.
           </p>
         </div>
       </div>

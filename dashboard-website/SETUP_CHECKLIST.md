@@ -1,4 +1,4 @@
-# Setup Checklist - Grand Plaza Dashboard
+# Setup Checklist - EELU-HOTEL Dashboard
 
 Complete checklist to get your dashboard up and running.
 
@@ -310,7 +310,7 @@ All done when:
 
 ## 🚀 You're Ready!
 
-Your Grand Plaza Dashboard is now ready to:
+Your EELU-HOTEL Dashboard is now ready to:
 - ✨ Impress stakeholders
 - 🎨 Customize to your brand
 - 📊 Display real data

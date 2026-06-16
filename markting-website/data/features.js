@@ -1,4 +1,4 @@
-/** You-Inn feature list — used by PricingPage, ServicesPage, and feature grids */
+/** EELU-HOTEL feature list — used by PricingPage, ServicesPage, and feature grids */
 export const features = [
   {
     id: "reservations",

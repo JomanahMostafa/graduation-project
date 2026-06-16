@@ -1,6 +1,6 @@
-# Grand Plaza Dashboard - Architecture & Design
+# EELU-HOTEL Dashboard - Architecture & Design
 
-This document explains the architecture, design patterns, and technical decisions behind the Grand Plaza Digital Concierge Dashboard.
+This document explains the architecture, design patterns, and technical decisions behind the EELU-HOTEL Digital Concierge Dashboard.
 
 ## Table of Contents
 1. [Component Architecture](#component-architecture)
@@ -660,7 +660,7 @@ dashboard-website/
 
 ## Summary
 
-The Grand Plaza Dashboard is built with:
+The EELU-HOTEL Dashboard is built with:
 
 ✅ **Modular Architecture** - Self-contained, reusable components
 ✅ **Scalable Structure** - Easy to add features and scale

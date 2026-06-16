@@ -1,4 +1,4 @@
-# Grand Plaza Dashboard - Quick Start (2 Minutes)
+# EELU-HOTEL Dashboard - Quick Start (2 Minutes)
 
 Get the dashboard running in under 2 minutes!
 

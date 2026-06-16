@@ -1,4 +1,4 @@
-# Grand Plaza Digital Concierge Dashboard
+# EELU-HOTEL Digital Concierge Dashboard
 
 A premium, production-level SaaS hotel management dashboard built with React, Tailwind CSS, and Recharts. Features a modern, responsive design inspired by industry-leading dashboards like Stripe and Linear.
 

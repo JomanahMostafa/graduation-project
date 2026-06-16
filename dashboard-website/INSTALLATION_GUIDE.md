@@ -1,4 +1,4 @@
-# Grand Plaza Dashboard - Installation & Setup Guide
+# EELU-HOTEL Dashboard - Installation & Setup Guide
 
 Complete step-by-step guide to get the dashboard running in your environment.
 

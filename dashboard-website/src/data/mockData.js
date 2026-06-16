@@ -1,4 +1,4 @@
-// Mock data aligned with Grand Plaza Digital Concierge dashboard reference
+// Mock data aligned with EELU-HOTEL Digital Concierge dashboard reference
 
 export const metricData = [
   {

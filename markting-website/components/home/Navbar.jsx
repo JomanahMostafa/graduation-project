@@ -72,7 +72,7 @@ function LocaleNavbar({ showProductSuffix }) {
           href={localePath(locale, "/")}
           className="shrink-0 text-lg font-bold tracking-tight text-gray-900 transition-colors hover:text-primary"
         >
-          You-Inn
+          EELU-HOTEL
         </Link>
 
         <ul className="hidden items-center gap-5 xl:flex">
@@ -264,7 +264,7 @@ function FallbackNavbar({ navbar, homeHashPrefix = false }) {
           href="/"
           className="shrink-0 text-lg font-bold tracking-tight text-gray-900 transition-colors hover:text-primary"
         >
-          You-Inn
+          EELU-HOTEL
         </Link>
 
         <ul className="hidden items-center gap-5 xl:flex">

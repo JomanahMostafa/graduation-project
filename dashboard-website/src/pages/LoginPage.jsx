@@ -61,7 +61,7 @@ export default function LoginPage() {
             <Building2 className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            Grand Plaza
+            EELU-HOTEL
           </h1>
           <p className="text-sm text-gray-500 mt-1.5 font-medium">
             Property Management Console

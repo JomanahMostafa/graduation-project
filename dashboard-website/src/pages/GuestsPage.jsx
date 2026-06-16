@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../utils/api";
+import { getHotelName } from "../utils/auth";
 
 /* ─── Animation helper ────────────────────────────────────────────────────── */
 const fadeUp = (delay = 0) => ({
@@ -571,7 +572,7 @@ export default function GuestsPage() {
       >
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[#0052CC] mb-1">
-            Grand Plaza
+            {getHotelName()}
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">
             Guests Database

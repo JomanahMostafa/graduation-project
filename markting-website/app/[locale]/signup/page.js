@@ -6,8 +6,8 @@ function localePath(locale, path) {
 }
 
 export const metadata = {
-  title: "Get Started — You-Inn",
-  description: "Set up your hotel on You-Inn. No credit card required for your 14-day free trial.",
+  title: "Get Started — EELU-HOTEL",
+  description: "Set up your hotel on EELU-HOTEL. No credit card required for your 14-day free trial.",
 };
 
 export default async function SignupPage({ params }) {
@@ -21,7 +21,7 @@ export default async function SignupPage({ params }) {
           href={localePath(locale, "/")}
           className="text-lg font-bold tracking-tight text-gray-900 hover:text-primary transition-colors"
         >
-          You-Inn
+          EELU-HOTEL
         </Link>
         <p className="text-sm text-gray-500">
           Already have an account?{" "}

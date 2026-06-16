@@ -1,6 +1,6 @@
 # Component Documentation
 
-Complete guide to all components in the Grand Plaza Dashboard.
+Complete guide to all components in the EELU-HOTEL Dashboard.
 
 ## Table of Contents
 1. [Dashboard](#dashboard-component)

@@ -7,7 +7,7 @@ export const testimonials = [
     hotel: "Nile Pearl Hotel, Cairo",
     avatar: "AK",
     rating: 5,
-    text: "You-Inn cut our check-in time by 40%. The housekeeping automation alone saved us two hours every morning. Our guests notice the difference immediately.",
+    text: "EELU-HOTEL cut our check-in time by 40%. The housekeeping automation alone saved us two hours every morning. Our guests notice the difference immediately.",
   },
   {
     id: "t2",
@@ -34,6 +34,6 @@ export const testimonials = [
     hotel: "Mediterranean View, Alexandria",
     avatar: "LM",
     rating: 5,
-    text: "Managing 60 rooms across two properties used to be chaos. You-Inn unified everything. The role-based access means each team member sees exactly what they need.",
+    text: "Managing 60 rooms across two properties used to be chaos. EELU-HOTEL unified everything. The role-based access means each team member sees exactly what they need.",
   },
 ];

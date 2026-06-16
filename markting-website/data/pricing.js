@@ -1,4 +1,4 @@
-/** You-Inn pricing plans — used by PricingPage and signup wizard Step 3 */
+/** EELU-HOTEL pricing plans — used by PricingPage and signup wizard Step 3 */
 export const PLANS = [
   {
     id: "basic",

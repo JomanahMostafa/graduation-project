@@ -1,7 +1,7 @@
 import PricingPage from "@/components/pricing/PricingPage";
 
 export const metadata = {
-  title: "Pricing — You-Inn",
+  title: "Pricing — EELU-HOTEL",
   description: "Transparent, flexible pricing for every property. No hidden fees.",
 };
 

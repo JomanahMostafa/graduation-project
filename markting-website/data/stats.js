@@ -3,7 +3,7 @@ export const stats = [
   {
     id: "s1",
     value: "500+",
-    label: "Hotels Using You-Inn",
+    label: "Hotels Using EELU-HOTEL",
     accent: "emerald",
   },
   {

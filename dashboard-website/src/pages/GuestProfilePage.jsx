@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../utils/api";
+import { getHotelName } from "../utils/auth";
 
 /* ─── Animation helper ────────────────────────────────────────────────────── */
 const fadeUp = (delay = 0) => ({
@@ -522,7 +523,7 @@ export default function GuestProfilePage() {
               <div className="p-5">
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-violet-300 mb-0.5">Grand Plaza Loyalty</p>
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-violet-300 mb-0.5">{getHotelName()} Loyalty</p>
                     <p className="text-xs font-bold text-white/80">Membership Card</p>
                   </div>
                   <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">

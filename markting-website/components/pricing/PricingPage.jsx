@@ -52,8 +52,8 @@ const FAQS = [
     ar_a: "تحتفظ بإمكانية الوصول الكامل لتصدير بياناتك لمدة 60 يومًا بعد الإلغاء. لن نحتجز بياناتك أبدًا.",
   },
   {
-    en_q: "Is You-Inn compliant with data regulations?",
-    ar_q: "هل You-Inn متوافق مع لوائح حماية البيانات؟",
+    en_q: "Is EELU-HOTEL compliant with data regulations?",
+    ar_q: "هل EELU-HOTEL متوافق مع لوائح حماية البيانات؟",
     en_a: "Yes, we are GDPR compliant, SOC-2 Type II certified, and fully compliant with UAE PDPL data regulations.",
     ar_a: "نعم، نحن متوافقون مع GDPR، ومعتمدون بـ SOC-2 نوع II، ومتوافقون تمامًا مع لوائح حماية بيانات الإمارات.",
   },

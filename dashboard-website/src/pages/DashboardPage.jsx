@@ -48,9 +48,25 @@ export default function DashboardPage() {
   const handleExport = async () => {
     try {
       setExporting(true);
-      const data = await api.get(`revenue/export-csv/?days=${daysFilter}`, { responseType: 'blob' });
-      // The API wrapper might return the blob or JSON. Assuming it returns the text/blob
-      const blob = new Blob([data], { type: 'text/csv' });
+      const token = localStorage.getItem("pms_access_token");
+      const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+      
+      const endDate = new Date();
+      const startDate = new Date();
+      startDate.setDate(endDate.getDate() - daysFilter);
+      
+      const startStr = startDate.toISOString().split('T')[0];
+      const endStr = endDate.toISOString().split('T')[0];
+
+      const response = await fetch(`${baseUrl.replace(/\/$/, "")}/revenue/export-csv/?start_date=${startStr}&end_date=${endStr}`, {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) throw new Error("Export failed");
+      
+      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -74,12 +90,17 @@ export default function DashboardPage() {
     );
   }
 
+  // Calculate dynamic metrics based on the days filter
+  const periodRevenue = dailyRevenue?.daily_revenue?.reduce((sum, item) => sum + item.total_revenue, 0) || revenueOverview?.total_revenue || 0;
+  const periodBookings = dailyRevenue?.daily_revenue?.reduce((sum, item) => sum + item.total_transactions, 0) || stats?.guests?.active || 0;
+  const periodADR = periodBookings > 0 ? periodRevenue / periodBookings : revenueOverview?.average_booking_value || 0;
+
   // Merge live database metrics with visual cards metadata, fallback to mock if values are zero or empty
   const activeMetrics = stats && revenueOverview ? [
     {
       id: 1,
       title: 'Total Revenue',
-      countUp: revenueOverview.total_revenue || 0,
+      countUp: periodRevenue,
       countUpFormat: 'currency',
       growth: '+12.5%',
       trend: 'up',
@@ -90,7 +111,7 @@ export default function DashboardPage() {
     {
       id: 2,
       title: 'Active Bookings',
-      countUp: stats.guests?.active || 0,
+      countUp: periodBookings,
       countUpFormat: 'integer',
       growth: '+8.2%',
       trend: 'up',
@@ -112,7 +133,7 @@ export default function DashboardPage() {
     {
       id: 4,
       title: 'Avg. Daily Rate',
-      countUp: revenueOverview.average_booking_value || 0,
+      countUp: periodADR,
       countUpFormat: 'currency',
       growth: '-2.1%',
       trend: 'down',

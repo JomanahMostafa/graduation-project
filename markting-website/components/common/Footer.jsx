@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-center gap-6">
             <p className="text-sm font-semibold text-gray-900 text-center">
-              You-Inn © 2026. All rights reserved.
+              EELU-HOTEL © 2026. All rights reserved.
             </p>
           </div>
         </div>

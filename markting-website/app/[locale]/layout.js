@@ -20,7 +20,7 @@ const cairo = Cairo({
 });
 
 export const metadata = {
-  title: "You-Inn — Hotel Management System",
+  title: "EELU-HOTEL — Hotel Management System",
   description:
     "The affordable, cloud-based property management system built for small and medium hotels. Reservations, housekeeping, billing, and analytics in one platform.",
 };
