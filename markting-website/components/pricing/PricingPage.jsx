@@ -154,36 +154,45 @@ export default function PricingPage() {
         {/* Pricing cards */}
         <section className="py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.1 }}
-              variants={stagger}
-              className="grid gap-8 md:grid-cols-3"
-            >
+            <AnimatePresence mode="wait">
               {isLoading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex flex-col rounded-2xl p-8 border border-gray-200 bg-white shadow-soft animate-pulse"
-                  >
-                    <div className="h-6 w-1/2 rounded bg-gray-200" />
-                    <div className="mt-4 h-4 w-1/4 rounded bg-gray-200" />
-                    <div className="mt-2 h-4 w-5/6 rounded bg-gray-200" />
-                    <div className="mt-6 h-10 w-1/3 rounded bg-gray-200" />
-                    <ul className="mt-8 flex-1 space-y-3">
-                      {Array.from({ length: 5 }).map((_, idx) => (
-                        <li key={idx} className="flex gap-2">
-                          <div className="h-4 w-4 rounded bg-gray-200 shrink-0" />
-                          <div className="h-4 w-2/3 rounded bg-gray-200" />
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-8 h-12 rounded-xl bg-gray-200" />
-                  </div>
-                ))
+                <motion.div
+                  key="loading-skeletons"
+                  initial="hidden"
+                  animate="show"
+                  exit="hidden"
+                  variants={stagger}
+                  className="grid gap-8 md:grid-cols-3"
+                >
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="flex flex-col rounded-2xl p-8 border border-gray-200 bg-white shadow-soft animate-pulse"
+                    >
+                      <div className="h-6 w-1/2 rounded bg-gray-200" />
+                      <div className="mt-4 h-4 w-1/4 rounded bg-gray-200" />
+                      <div className="mt-2 h-4 w-5/6 rounded bg-gray-200" />
+                      <div className="mt-6 h-10 w-1/3 rounded bg-gray-200" />
+                      <ul className="mt-8 flex-1 space-y-3">
+                        {Array.from({ length: 5 }).map((_, idx) => (
+                          <li key={idx} className="flex gap-2">
+                            <div className="h-4 w-4 rounded bg-gray-200 shrink-0" />
+                            <div className="h-4 w-2/3 rounded bg-gray-200" />
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-8 h-12 rounded-xl bg-gray-200" />
+                    </div>
+                  ))}
+                </motion.div>
               ) : error ? (
-                <div className="col-span-full py-12 text-center">
+                <motion.div
+                  key="error-state"
+                  initial="hidden"
+                  animate="show"
+                  exit="hidden"
+                  className="col-span-full py-12 text-center"
+                >
                   <p className="text-red-500 font-semibold">
                     {isAr ? "عذراً، فشل تحميل باقات الأسعار." : "Sorry, failed to load pricing packages."}
                   </p>
@@ -195,7 +204,7 @@ export default function PricingPage() {
                         const res = await fetch("/api/packages");
                         if (!res.ok) throw new Error("Failed to load packages");
                         const data = await res.json();
-                        setPackages(data);
+                        setPackages(Array.isArray(data) ? data : (data.results || []));
                       } catch (err) {
                         setError(err.message);
                       } finally {
@@ -206,111 +215,119 @@ export default function PricingPage() {
                   >
                     {isAr ? "إعادة المحاولة" : "Retry"}
                   </button>
-                </div>
+                </motion.div>
               ) : (
-                packages.map((pkg) => {
-                  const price = annual ? pkg.price_annual : pkg.price;
-                  const billing = annual ? "annual" : "monthly";
-                  const features = isAr ? pkg.features_ar : pkg.features_en;
-                  const planName = isAr ? pkg.name_ar : pkg.name;
-                  const planDesc = isAr ? pkg.description_ar : pkg.description;
-                  const minRooms = pkg.min_rooms;
-                  const maxRooms = pkg.max_rooms;
-                  return (
-                    <motion.div
-                      key={pkg.id}
-                      variants={fadeUp}
-                      className={`relative flex flex-col rounded-2xl p-8 ${
-                        pkg.is_highlight
-                          ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
-                          : "border border-gray-200 bg-white shadow-soft"
-                      }`}
-                    >
-                      {pkg.is_highlight && (
-                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
-                          {t("mostPopular")}
-                        </span>
-                      )}
-                      <div>
-                        <h2 className="text-xl font-bold text-gray-900">
-                          {planName}
-                        </h2>
+                <motion.div
+                  key="packages-list"
+                  initial="hidden"
+                  animate="show"
+                  variants={stagger}
+                  className="grid gap-8 md:grid-cols-3"
+                >
+                  {packages.map((pkg) => {
+                    const price = annual ? pkg.price_annual : pkg.price;
+                    const billing = annual ? "annual" : "monthly";
+                    const features = isAr ? pkg.features_ar : pkg.features_en;
+                    const planName = isAr ? pkg.name_ar : pkg.name;
+                    const planDesc = isAr ? pkg.description_ar : pkg.description;
+                    const minRooms = pkg.min_rooms;
+                    const maxRooms = pkg.max_rooms;
+                    return (
+                      <motion.div
+                        key={pkg.id}
+                        variants={fadeUp}
+                        className={`relative flex flex-col rounded-2xl p-8 ${
+                          pkg.is_highlight
+                            ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
+                            : "border border-gray-200 bg-white shadow-soft"
+                        }`}
+                      >
+                        {pkg.is_highlight && (
+                          <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
+                            {t("mostPopular")}
+                          </span>
+                        )}
+                        <div>
+                          <h2 className="text-xl font-bold text-gray-900">
+                            {planName}
+                          </h2>
 
-                        {/* Room Range Badge */}
-                        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                          </svg>
-                          {minRooms} - {maxRooms} {isAr ? "غرفة" : "rooms"}
-                        </div>
-
-                        <p className="mt-3 text-sm text-gray-500">{planDesc}</p>
-
-                        <div className="mt-6 flex items-end gap-1">
-                          <AnimatePresence mode="wait">
-                            <motion.span
-                              key={`${pkg.id}-${annual}`}
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -8 }}
-                              transition={{ duration: 0.2 }}
-                              className="text-4xl font-extrabold tracking-tight text-gray-900"
-                            >
-                              {price !== null && price !== undefined ? `$${Math.round(price)}` : t("contactSales")}
-                            </motion.span>
-                          </AnimatePresence>
-                          {price !== null && price !== undefined && (
-                            <span className="mb-1 text-sm text-gray-400">
-                              {annual ? t("perMonthBilled") : t("perMonth")}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <ul className="mt-8 flex-1 space-y-3">
-                        {features.map((f) => (
-                          <li
-                            key={f}
-                            className="flex items-start gap-2.5 text-sm text-gray-600"
-                          >
-                            <svg
-                              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2.5}
-                                d="M5 13l4 4L19 7"
-                              />
+                          {/* Room Range Badge */}
+                          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
+                            {minRooms} - {maxRooms} {isAr ? "غرفة" : "rooms"}
+                          </div>
 
-                      <div className="mt-8">
-                        <Link
-                          href={localePath(
-                            locale,
-                            `/landing?plan=${pkg.name.toLowerCase().replace(" package", "")}&billing=${billing}`,
-                          )}
-                          className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
-                            pkg.is_highlight
-                              ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
-                              : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
-                          }`}
-                        >
-                          {t("getStarted")}
-                        </Link>
-                      </div>
-                    </motion.div>
-                  );
-                })
+                          <p className="mt-3 text-sm text-gray-500">{planDesc}</p>
+
+                          <div className="mt-6 flex items-end gap-1">
+                            <AnimatePresence mode="wait">
+                              <motion.span
+                                key={`${pkg.id}-${annual}`}
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -8 }}
+                                transition={{ duration: 0.2 }}
+                                className="text-4xl font-extrabold tracking-tight text-gray-900"
+                              >
+                                {price !== null && price !== undefined ? `$${Math.round(price)}` : t("contactSales")}
+                              </motion.span>
+                            </AnimatePresence>
+                            {price !== null && price !== undefined && (
+                              <span className="mb-1 text-sm text-gray-400">
+                                {annual ? t("perMonthBilled") : t("perMonth")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <ul className="mt-8 flex-1 space-y-3">
+                          {features.map((f) => (
+                            <li
+                              key={f}
+                              className="flex items-start gap-2.5 text-sm text-gray-600"
+                            >
+                              <svg
+                                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2.5}
+                                  d="M5 13l4 4L19 7"
+                                />
+                              </svg>
+                              {f}
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="mt-8">
+                          <Link
+                            href={localePath(
+                              locale,
+                              `/signup?plan=${pkg.name.toLowerCase().replace(" package", "")}&billing=${billing}`,
+                            )}
+                            className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
+                              pkg.is_highlight
+                                ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
+                                : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
+                            }`}
+                          >
+                            {t("getStarted")}
+                          </Link>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
               )}
-            </motion.div>
+            </AnimatePresence>
           </div>
         </section>
 

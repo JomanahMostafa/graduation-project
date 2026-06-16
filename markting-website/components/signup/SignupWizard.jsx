@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useSignup } from "@/contexts/SignupContext";
@@ -20,7 +21,39 @@ const variants = {
 
 export default function SignupWizard() {
   const t = useTranslations("signup");
-  const { step } = useSignup();
+  const { step, updateFields } = useSignup();
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const plan = params.get("plan");
+      const billing = params.get("billing");
+      const updates = {};
+
+      if (plan) {
+        const planLower = plan.toLowerCase();
+        if (planLower === "starter" || planLower === "basic") {
+          updates.planId = "basic";
+        } else if (planLower === "professional" || planLower === "pro") {
+          updates.planId = "pro";
+        } else if (planLower === "enterprise") {
+          updates.planId = "enterprise";
+        }
+      }
+
+      if (billing) {
+        const billingLower = billing.toLowerCase();
+        if (billingLower === "monthly" || billingLower === "annual") {
+          updates.billing = billingLower;
+        }
+      }
+
+      if (Object.keys(updates).length > 0) {
+        updateFields(updates);
+      }
+    }
+  }, [updateFields]);
+
   const StepCmp = STEPS[step];
   const info = {
     title: t(`step${step}Title`),

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -123,7 +123,7 @@ function LocaleNavbar({ showProductSuffix }) {
             className="hidden sm:block"
           >
             <Link
-              href={localePath(locale, "/landing")}
+              href={localePath(locale, "/signup")}
               className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-shadow hover:shadow-lg hover:shadow-primary/30"
             >
               {t("startTrial")}
@@ -213,7 +213,7 @@ function LocaleNavbar({ showProductSuffix }) {
                   </Link>
                 )}
                 <Link
-                  href={localePath(locale, "/landing")}
+                  href={localePath(locale, "/signup")}
                   className="mt-1 block rounded-xl bg-primary px-3 py-3 text-center text-sm font-semibold text-white"
                   onClick={() => setOpen(false)}
                 >
