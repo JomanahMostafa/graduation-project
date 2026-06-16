@@ -608,7 +608,7 @@ export default function GuestsPage() {
       {/* ── Filter toolbar ────────────────────────────────────────────────── */}
       <div
         style={fadeUp(0.06)}
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4"
+        className="relative z-20 bg-white rounded-2xl border border-gray-200 shadow-sm p-4"
       >
         <div className="flex flex-wrap gap-3 items-center">
           {/* Search */}

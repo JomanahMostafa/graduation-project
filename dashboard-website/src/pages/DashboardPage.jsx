@@ -16,13 +16,17 @@ export default function DashboardPage() {
   const [dailyRevenue, setDailyRevenue] = useState(null);
   const [recent, setRecent] = useState(null);
 
+  const [daysFilter, setDaysFilter] = useState(14);
+  const [exporting, setExporting] = useState(false);
+
   useEffect(() => {
     async function fetchDashboardData() {
+      setLoading(true);
       try {
         const [statsData, overviewData, dailyData, recentData] = await Promise.all([
           api.get("dashboard/"),
-          api.get("revenue/overview/"),
-          api.get("revenue/daily_revenue/?days=14"),
+          api.get(`revenue/overview/?days=${daysFilter}`),
+          api.get(`revenue/daily_revenue/?days=${daysFilter}`),
           api.get("bookings/recent/?limit=5")
         ]);
 
@@ -39,7 +43,27 @@ export default function DashboardPage() {
     }
 
     fetchDashboardData();
-  }, []);
+  }, [daysFilter]);
+
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+      const data = await api.get(`revenue/export-csv/?days=${daysFilter}`, { responseType: 'blob' });
+      // The API wrapper might return the blob or JSON. Assuming it returns the text/blob
+      const blob = new Blob([data], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `revenue_report_${daysFilter}_days.csv`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Export failed:", err);
+      setError("Failed to export report.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -118,21 +142,25 @@ export default function DashboardPage() {
   const activeBookings = recent && recent.results?.length > 0
     ? recent.results.map(item => ({
         id: item.id,
-        guestName: item.guest ? `${item.guest.first_name} ${item.guest.last_name}` : "Unknown Guest",
+        guestName: item.guest_name || "Unknown Guest",
         guestId: item.booking_reference,
-        roomType: item.room ? `Room ${item.room.number} (${item.room.type})` : "N/A",
+        roomType: item.room_number ? `Room ${item.room_number} (${item.room_type || 'N/A'})` : "N/A",
         dates: `${new Date(item.check_in).toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${new Date(item.check_out).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
-        total: `$${parseFloat(item.total_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
-        status: item.status ? item.status.toUpperCase().replace("_", " ") : "PENDING",
-        statusVariant: item.status === "checked_in" ? "checked-in" : item.status === "checked_out" ? "checked-in" : item.status,
-        avatar: item.guest ? item.guest.first_name[0] : "G",
+        total: `$${parseFloat(item.total_price || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
+        status: item.status_display || (item.status ? item.status.toUpperCase().replace("_", " ") : "PENDING"),
+        statusVariant: item.status === "checked_in" ? "checked-in" : item.status === "checked_out" ? "checked-out" : item.status,
+        avatar: item.guest_name ? item.guest_name[0] : "G",
         image: null
       }))
     : recentBookings;
 
   return (
     <>
-      <HeroSection />
+      <HeroSection 
+        daysFilter={daysFilter} 
+        onDaysFilterChange={setDaysFilter} 
+        onExport={handleExport} 
+      />
 
       {error && (
         <div className="mb-6 p-4 bg-orange-50 border border-orange-200 text-orange-800 rounded-2xl flex items-center gap-3 text-xs sm:text-sm">

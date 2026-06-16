@@ -81,6 +81,14 @@ class BookingViewSet(viewsets.ModelViewSet):
             'status_breakdown': status_breakdown
         })
 
+    def perform_create(self, serializer):
+        """Automatically assign tenant and created_by on booking creation."""
+        tenant = getattr(self.request, 'tenant', None)
+        serializer.save(
+            tenant=tenant,
+            created_by=self.request.user
+        )
+
     @action(detail=False, methods=['get'])
     def recent(self, request):
         """Get recent bookings"""

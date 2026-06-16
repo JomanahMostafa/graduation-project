@@ -22,6 +22,11 @@ class GuestViewSet(viewsets.ModelViewSet):
             return GuestCreateSerializer
         return GuestSerializer
     
+    def perform_create(self, serializer):
+        """Automatically assign tenant when creating a guest."""
+        tenant = getattr(self.request, 'tenant', None)
+        serializer.save(tenant=tenant)
+    
     def get_queryset(self):
         queryset = Guest.objects.all().order_by('-created_at')
 

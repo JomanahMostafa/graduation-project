@@ -21,6 +21,11 @@ class RoomViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         return RoomSerializer
     
+    def perform_create(self, serializer):
+        """Automatically assign tenant when creating a room."""
+        tenant = getattr(self.request, 'tenant', None)
+        serializer.save(tenant=tenant)
+    
     def get_permissions(self):
         # Allow unauthenticated access to safe read-only endpoints used by the public site
         public_actions = ['list', 'retrieve', 'available', 'availability_calendar']
@@ -93,7 +98,7 @@ class RoomViewSet(viewsets.ModelViewSet):
         
         # Get rooms that can accommodate the guest count regardless of current transient status
         # Exclude hard blocks like maintenance or out_of_order, but allow 'cleaning' rooms
-        suitable_rooms = Room.objects.filter(
+        suitable_rooms = self.get_queryset().filter(
             capacity__gte=guests
         ).exclude(status__in=['maintenance', 'out_of_order']).order_by('number')
         
@@ -180,7 +185,7 @@ class RoomViewSet(viewsets.ModelViewSet):
             }, status=status.HTTP_400_BAD_REQUEST)
         
         try:
-            room = Room.objects.get(id=room_id)
+            room = self.get_queryset().get(id=room_id)
             check_in = parse_date(check_in_str)
             check_out = parse_date(check_out_str)
         except (Room.DoesNotExist, ValueError, TypeError):

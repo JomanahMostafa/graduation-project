@@ -28,7 +28,7 @@ export default function CTA({ cta }) {
                 whileTap={{ scale: 0.98 }}
               >
                 <Link
-                  href="/landing"
+                  href="/signup"
                   className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-white px-6 py-3.5 text-sm font-semibold text-primary shadow-lg transition-shadow hover:shadow-xl"
                 >
                   {cta.primaryCta}

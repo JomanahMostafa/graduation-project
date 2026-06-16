@@ -58,7 +58,12 @@ class UserViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(is_active=False)
         
         return queryset.order_by('last_name', 'first_name')
-    
+
+    def perform_create(self, serializer):
+        """Automatically assign tenant when creating a new user."""
+        tenant = getattr(self.request, 'tenant', None)
+        serializer.save(tenant=tenant)
+
     @action(detail=True, methods=['post'])
     def toggle_active(self, request, pk=None):
         """Toggle user active status"""
