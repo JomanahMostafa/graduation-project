@@ -237,6 +237,10 @@ class Invoice(TenantAwareModel):
         if not self.invoice_number:
             self.invoice_number = self.generate_invoice_number()
         
+        if not self.due_date:
+            from django.utils import timezone
+            self.due_date = timezone.now().date()
+        
         # Calculate invoice items total
         if self.booking_id:
             self.invoice_items_total = sum(

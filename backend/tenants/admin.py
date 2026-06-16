@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Plan, Tenant, Subscription, ContactMessage, Lead
+from .models import Plan, Tenant, Subscription, ContactMessage, Lead, Package
 
 
 @admin.register(Plan)
@@ -37,4 +37,12 @@ class LeadAdmin(admin.ModelAdmin):
     list_filter = ('hotel_size', 'country', 'created_at')
     search_fields = ('full_name', 'email', 'hotel_name', 'country')
     readonly_fields = ('created_at',)
+
+
+@admin.register(Package)
+class PackageAdmin(admin.ModelAdmin):
+    list_display = ('name', 'min_rooms', 'max_rooms', 'price', 'is_active', 'is_highlight')
+    list_filter = ('is_active', 'is_highlight')
+    search_fields = ('name', 'name_ar')
+
 

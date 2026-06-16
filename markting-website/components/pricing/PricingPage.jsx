@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
@@ -19,77 +19,6 @@ const fadeUp = {
   },
 };
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
-
-const PLANS = [
-  {
-    key: "starter",
-    monthlyPrice: 49,
-    annualPrice: 39,
-    features_en: [
-      "Up to 20 rooms",
-      "2 user accounts",
-      "Core PMS & reservations",
-      "Mobile check-in",
-      "Email support",
-    ],
-    features_ar: [
-      "حتى 20 غرفة",
-      "حسابين للمستخدمين",
-      "نظام الإدارة الأساسي والحجوزات",
-      "تسجيل دخول عبر الجوال",
-      "دعم بالبريد الإلكتروني",
-    ],
-    highlight: false,
-  },
-  {
-    key: "professional",
-    monthlyPrice: 149,
-    annualPrice: 119,
-    features_en: [
-      "Up to 100 rooms",
-      "10 user accounts",
-      "Everything in Starter",
-      "Revenue analytics dashboard",
-      "Channel manager (50+ OTAs)",
-      "Priority 24/7 support",
-      "API access",
-    ],
-    features_ar: [
-      "حتى 100 غرفة",
-      "10 حسابات للمستخدمين",
-      "كل ما في الخطة المبتدئة",
-      "لوحة تحليلات الإيرادات",
-      "مدير القنوات (أكثر من 50 منصة OTA)",
-      "دعم أولوي 24/7",
-      "الوصول إلى API",
-    ],
-    highlight: true,
-  },
-  {
-    key: "enterprise",
-    monthlyPrice: null,
-    annualPrice: null,
-    features_en: [
-      "Unlimited rooms",
-      "Unlimited users",
-      "Everything in Professional",
-      "Dedicated account manager",
-      "Custom SLA & uptime guarantee",
-      "SSO & SAML integration",
-      "On-site onboarding",
-    ],
-    features_ar: [
-      "غرف غير محدودة",
-      "مستخدمون غير محدودون",
-      "كل ما في الخطة الاحترافية",
-      "مدير حساب مخصص",
-      "اتفاقية مستوى خدمة مخصصة وضمان وقت التشغيل",
-      "تكامل SSO وSAML",
-      "تأهيل في الموقع",
-    ],
-    highlight: false,
-  },
-];
 
 const FAQS = [
   {
@@ -137,6 +66,29 @@ export default function PricingPage() {
 
   const [annual, setAnnual] = useState(false);
   const [openFaq, setOpenFaq] = useState(null);
+
+  const [packages, setPackages] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function fetchPackages() {
+      try {
+        const res = await fetch("/api/packages");
+        if (!res.ok) {
+          throw new Error("Failed to load packages");
+        }
+        const data = await res.json();
+        setPackages(Array.isArray(data) ? data : (data.results || []));
+      } catch (err) {
+        console.error(err);
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchPackages();
+  }, []);
 
   return (
     <>
@@ -209,99 +161,159 @@ export default function PricingPage() {
               variants={stagger}
               className="grid gap-8 md:grid-cols-3"
             >
-              {PLANS.map((plan) => {
-                const price = annual ? plan.annualPrice : plan.monthlyPrice;
-                const billing = annual ? "annual" : "monthly";
-                const features = isAr ? plan.features_ar : plan.features_en;
-                const planName = t(`${plan.key}Name`);
-                const planDesc = t(`${plan.key}Desc`);
-                return (
-                  <motion.div
-                    key={plan.key}
-                    variants={fadeUp}
-                    className={`relative flex flex-col rounded-2xl p-8 ${plan.highlight
-                        ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
-                        : "border border-gray-200 bg-white shadow-soft"
-                      }`}
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex flex-col rounded-2xl p-8 border border-gray-200 bg-white shadow-soft animate-pulse"
                   >
-                    {plan.highlight && (
-                      <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
-                        {t("mostPopular")}
-                      </span>
-                    )}
-                    <div>
-                      <h2 className="text-xl font-bold text-gray-900">
-                        {planName}
-                      </h2>
-                      <p className="mt-2 text-sm text-gray-500">{planDesc}</p>
-
-                      <div className="mt-6 flex items-end gap-1">
-                        <AnimatePresence mode="wait">
-                          <motion.span
-                            key={`${plan.key}-${annual}`}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -8 }}
-                            transition={{ duration: 0.2 }}
-                            className="text-4xl font-extrabold tracking-tight text-gray-900"
-                          >
-                            {price !== null ? `$${price}` : t("contactSales")}
-                          </motion.span>
-                        </AnimatePresence>
-                        {price !== null && (
-                          <span className="mb-1 text-sm text-gray-400">
-                            {annual ? t("perMonthBilled") : t("perMonth")}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
+                    <div className="h-6 w-1/2 rounded bg-gray-200" />
+                    <div className="mt-4 h-4 w-1/4 rounded bg-gray-200" />
+                    <div className="mt-2 h-4 w-5/6 rounded bg-gray-200" />
+                    <div className="mt-6 h-10 w-1/3 rounded bg-gray-200" />
                     <ul className="mt-8 flex-1 space-y-3">
-                      {features.map((f) => (
-                        <li
-                          key={f}
-                          className="flex items-start gap-2.5 text-sm text-gray-600"
-                        >
-                          <svg
-                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2.5}
-                              d="M5 13l4 4L19 7"
-                            />
-                          </svg>
-                          {f}
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <div className="h-4 w-4 rounded bg-gray-200 shrink-0" />
+                          <div className="h-4 w-2/3 rounded bg-gray-200" />
                         </li>
                       ))}
                     </ul>
+                    <div className="mt-8 h-12 rounded-xl bg-gray-200" />
+                  </div>
+                ))
+              ) : error ? (
+                <div className="col-span-full py-12 text-center">
+                  <p className="text-red-500 font-semibold">
+                    {isAr ? "عذراً، فشل تحميل باقات الأسعار." : "Sorry, failed to load pricing packages."}
+                  </p>
+                  <button
+                    onClick={async () => {
+                      setIsLoading(true);
+                      setError(null);
+                      try {
+                        const res = await fetch("/api/packages");
+                        if (!res.ok) throw new Error("Failed to load packages");
+                        const data = await res.json();
+                        setPackages(data);
+                      } catch (err) {
+                        setError(err.message);
+                      } finally {
+                        setIsLoading(false);
+                      }
+                    }}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-primary/95 transition-all"
+                  >
+                    {isAr ? "إعادة المحاولة" : "Retry"}
+                  </button>
+                </div>
+              ) : (
+                packages.map((pkg) => {
+                  const price = annual ? pkg.price_annual : pkg.price;
+                  const billing = annual ? "annual" : "monthly";
+                  const features = isAr ? pkg.features_ar : pkg.features_en;
+                  const planName = isAr ? pkg.name_ar : pkg.name;
+                  const planDesc = isAr ? pkg.description_ar : pkg.description;
+                  const minRooms = pkg.min_rooms;
+                  const maxRooms = pkg.max_rooms;
+                  return (
+                    <motion.div
+                      key={pkg.id}
+                      variants={fadeUp}
+                      className={`relative flex flex-col rounded-2xl p-8 ${
+                        pkg.is_highlight
+                          ? "border-2 border-primary bg-gradient-to-b from-primary/5 to-white shadow-card"
+                          : "border border-gray-200 bg-white shadow-soft"
+                      }`}
+                    >
+                      {pkg.is_highlight && (
+                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1 text-xs font-bold text-white shadow">
+                          {t("mostPopular")}
+                        </span>
+                      )}
+                      <div>
+                        <h2 className="text-xl font-bold text-gray-900">
+                          {planName}
+                        </h2>
 
-                    <div className="mt-8">
-                      <Link
-                        href={localePath(
-                          locale,
-                          `/landing?plan=${plan.key}&billing=${billing}`,
-                        )}
-                        className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${plan.highlight
-                            ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
-                            : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
+                        {/* Room Range Badge */}
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                          </svg>
+                          {minRooms} - {maxRooms} {isAr ? "غرفة" : "rooms"}
+                        </div>
+
+                        <p className="mt-3 text-sm text-gray-500">{planDesc}</p>
+
+                        <div className="mt-6 flex items-end gap-1">
+                          <AnimatePresence mode="wait">
+                            <motion.span
+                              key={`${pkg.id}-${annual}`}
+                              initial={{ opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -8 }}
+                              transition={{ duration: 0.2 }}
+                              className="text-4xl font-extrabold tracking-tight text-gray-900"
+                            >
+                              {price !== null && price !== undefined ? `$${Math.round(price)}` : t("contactSales")}
+                            </motion.span>
+                          </AnimatePresence>
+                          {price !== null && price !== undefined && (
+                            <span className="mb-1 text-sm text-gray-400">
+                              {annual ? t("perMonthBilled") : t("perMonth")}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <ul className="mt-8 flex-1 space-y-3">
+                        {features.map((f) => (
+                          <li
+                            key={f}
+                            className="flex items-start gap-2.5 text-sm text-gray-600"
+                          >
+                            <svg
+                              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2.5}
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-8">
+                        <Link
+                          href={localePath(
+                            locale,
+                            `/landing?plan=${pkg.name.toLowerCase().replace(" package", "")}&billing=${billing}`,
+                          )}
+                          className={`block w-full rounded-xl py-3.5 text-center text-sm font-semibold transition-shadow ${
+                            pkg.is_highlight
+                              ? "bg-primary text-white shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30"
+                              : "border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary"
                           }`}
-                      >
-                        {plan.key === "enterprise"
-                          ? t("contactSales")
-                          : t("getStarted")}
-                      </Link>
-                    </div>
-                  </motion.div>
-                );
-              })}
+                        >
+                          {t("getStarted")}
+                        </Link>
+                      </div>
+                    </motion.div>
+                  );
+                })
+              )}
             </motion.div>
           </div>
         </section>
+
 
         {/* FAQ */}
         <section className="bg-gray-50 py-20 sm:py-24">

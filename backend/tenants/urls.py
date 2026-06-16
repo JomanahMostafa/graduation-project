@@ -15,4 +15,6 @@ urlpatterns = [
     path('marketing/services/', views.marketing_services, name='marketing_services'),
     path('marketing/contact/', views.marketing_contact, name='marketing_contact'),
     path('marketing/lead/', views.marketing_lead, name='marketing_lead'),
+    path('marketing/packages/', views.PackageListView.as_view(), name='package_list'),
+
 ]

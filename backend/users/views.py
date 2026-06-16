@@ -31,6 +31,11 @@ class UserViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = CustomUser.objects.all()
         
+        # Tenant isolation
+        tenant = getattr(self.request, 'tenant', None)
+        if tenant:
+            queryset = queryset.filter(tenant=tenant)
+        
         # Search functionality
         search = self.request.query_params.get('search', None)
         if search:
@@ -137,11 +142,16 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def stats(self, request):
         """Get user statistics"""
-        total_users = CustomUser.objects.count()
-        active_users = CustomUser.objects.filter(is_active=True).count()
+        tenant = getattr(request, 'tenant', None)
+        def uqs():
+            qs = CustomUser.objects.all()
+            return qs.filter(tenant=tenant) if tenant else qs
+
+        total_users = uqs().count()
+        active_users = uqs().filter(is_active=True).count()
         
         # Role breakdown
-        role_breakdown = CustomUser.objects.values('role').annotate(
+        role_breakdown = uqs().values('role').annotate(
             count=Count('id'),
             active_count=Count('id', filter=Q(is_active=True))
         ).order_by('role')
@@ -149,7 +159,7 @@ class UserViewSet(viewsets.ModelViewSet):
         # Recent registrations
         from django.utils import timezone
         last_30_days = timezone.now().date() - timezone.timedelta(days=30)
-        recent_users = CustomUser.objects.filter(
+        recent_users = uqs().filter(
             date_joined__gte=last_30_days
         ).count()
         

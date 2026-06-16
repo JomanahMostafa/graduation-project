@@ -59,6 +59,11 @@ class BookingInvoiceItemViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = self.queryset
         
+        # Tenant isolation
+        tenant = getattr(self.request, 'tenant', None)
+        if tenant:
+            queryset = queryset.filter(booking__tenant=tenant)
+        
         # Filter by booking
         booking_id = self.request.query_params.get('booking', None)
         if booking_id:
@@ -86,6 +91,11 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         queryset = self.queryset
+        
+        # Tenant isolation
+        tenant = getattr(self.request, 'tenant', None)
+        if tenant:
+            queryset = queryset.filter(tenant=tenant)
         
         # Search by guest name or invoice number
         search = self.request.query_params.get('search', None)
@@ -297,33 +307,37 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     def stats(self, request):
         """Get invoice statistics"""
         today = timezone.now().date()
+        tenant = getattr(request, 'tenant', None)
+        def iqs():
+            qs = Invoice.objects.all()
+            return qs.filter(tenant=tenant) if tenant else qs
         
         # Basic counts
-        total_invoices = Invoice.objects.count()
-        paid_invoices = Invoice.objects.filter(status='paid').count()
-        overdue_invoices = Invoice.objects.filter(
+        total_invoices = iqs().count()
+        paid_invoices = iqs().filter(status='paid').count()
+        overdue_invoices = iqs().filter(
             due_date__lt=today,
             status__in=['pending', 'partial']
         ).count()
         
         # Revenue statistics
-        total_revenue = Invoice.objects.filter(
+        total_revenue = iqs().filter(
             status__in=['paid', 'partial']
         ).aggregate(Sum('paid_amount'))['paid_amount__sum'] or 0
         
-        outstanding_amount = Invoice.objects.filter(
+        outstanding_amount = iqs().filter(
             status__in=['pending', 'partial']
         ).aggregate(Sum('balance_due'))['balance_due__sum'] or 0
         
         # This month statistics
         this_month_start = today.replace(day=1)
-        this_month_revenue = Invoice.objects.filter(
+        this_month_revenue = iqs().filter(
             paid_at__gte=this_month_start,
             status__in=['paid', 'partial']
         ).aggregate(Sum('paid_amount'))['paid_amount__sum'] or 0
         
         # Payment method breakdown
-        payment_methods = Invoice.objects.filter(
+        payment_methods = iqs().filter(
             status__in=['paid', 'partial']
         ).values('payment_method').annotate(
             count=Count('id'),
@@ -333,8 +347,8 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         # Status breakdown
         status_breakdown = {}
         for status_choice, display_name in Invoice.STATUS_CHOICES:
-            count = Invoice.objects.filter(status=status_choice).count()
-            total_amount = Invoice.objects.filter(
+            count = iqs().filter(status=status_choice).count()
+            total_amount = iqs().filter(
                 status=status_choice
             ).aggregate(Sum('total_amount'))['total_amount__sum'] or 0
             

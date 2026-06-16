@@ -342,10 +342,16 @@ UNFOLD = {
                         "link": reverse_lazy("admin:tenants_plan_changelist"),
                     },
                     {
+                        "title": "Packages",
+                        "icon": "inventory",
+                        "link": reverse_lazy("admin:tenants_package_changelist"),
+                    },
+                    {
                         "title": "Subscriptions",
                         "icon": "subscriptions",
                         "link": reverse_lazy("admin:tenants_subscription_changelist"),
                     },
+
                 ],
             },
             # ── Users & Auth ─────────────────────────────────────────────

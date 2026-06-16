@@ -9,10 +9,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 import os
 import json
-from .models import Plan, Tenant, Subscription, ContactMessage, Lead
+from .models import Plan, Tenant, Subscription, ContactMessage, Lead, Package
 from .serializers import (
     PlanSerializer, TenantSerializer, TenantRegistrationSerializer,
     SubscriptionSerializer, ContactMessageSerializer, LeadSerializer,
+    PackageSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -23,6 +24,14 @@ class PlanListView(generics.ListAPIView):
     queryset = Plan.objects.filter(is_active=True)
     serializer_class = PlanSerializer
     permission_classes = [AllowAny]
+
+
+class PackageListView(generics.ListAPIView):
+    """Public list of available subscription packages."""
+    queryset = Package.objects.filter(is_active=True)
+    serializer_class = PackageSerializer
+    permission_classes = [AllowAny]
+    pagination_class = None
 
 
 class TenantDetailView(generics.RetrieveUpdateAPIView):

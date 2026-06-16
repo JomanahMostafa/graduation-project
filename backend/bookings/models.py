@@ -143,8 +143,12 @@ class Booking(TenantAwareModel):
         
         # Calculate nights and total room cost
         if self.check_in and self.check_out:
+            if (self.room_rate is None or self.room_rate == 0) and self.room:
+                self.room_rate = self.room.price
             nights = (self.check_out - self.check_in).days
-            self.total_room_cost = nights * self.room_rate
+            # Default to at least 1 night for pricing if checked in/out same day
+            nights = max(1, nights)
+            self.total_room_cost = nights * (self.room_rate or Decimal("0.00"))
         
         # Calculate service charges from invoice items and services
         self.service_charges = self.calculate_total_service_charges()

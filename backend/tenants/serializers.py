@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Plan, Tenant, Subscription, ContactMessage, Lead
+from .models import Plan, Tenant, Subscription, ContactMessage, Lead, Package
 
 
 
@@ -57,4 +57,12 @@ class LeadSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lead
         fields = '__all__'
+
+
+class PackageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Package
+        fields = '__all__'
+        read_only_fields = ('id', 'created_at', 'updated_at')
+
 
