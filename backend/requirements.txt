@@ -21,3 +21,4 @@ django-celery-beat==2.6.0
 django-celery-results==2.5.1
 coverage==7.4.0
 pytest-django==4.7.0
+groq==0.11.0

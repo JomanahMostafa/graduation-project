@@ -57,6 +57,7 @@ urlpatterns = [
     path('api/', include('invoices.urls')),
     path('api/', include('housekeeping.urls')),
     path('api/', include('users.urls')),
+    path('api/', include('chatbot.urls')),
     path('', include('analytics.urls')),
 ]
 

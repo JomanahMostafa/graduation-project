@@ -1,0 +1,26 @@
+# Environment / secrets
+.env
+*.env
+!*.env.example
+backend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+*.log
+
+# Node
+node_modules/
+dist/
+
+# Editor / tooling
+.claude/
+.vscode/
+.idea/
+.DS_Store

@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'dashboardapi',
     'calendarapp',
     'analytics',
+    'chatbot',
 ]
 
 # ── Middleware ────────────────────────────────────────────────────────────────
@@ -211,6 +212,10 @@ WHITENOISE_USE_FINDERS = True
 STRIPE_PUBLISHABLE_KEY = config('STRIPE_PUBLISHABLE_KEY', default='')
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY', default='')
 STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default='')
+
+# ── Groq (AI assistant) ─────────────────────────────────────────────────────────
+GROQ_API_KEY = config('GROQ_API_KEY', default='')
+GROQ_MODEL = config('GROQ_MODEL', default='llama-3.3-70b-versatile')
 
 # ── Misc ──────────────────────────────────────────────────────────────────────
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import ChatWidget from "./ChatWidget";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { navigationItems } from "../data/navigation";
 import { decodeJwt } from "../utils/auth";
@@ -109,6 +110,8 @@ export default function AppShell() {
             <Plus className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.5} />
           </button>
         )}
+
+        <ChatWidget />
       </div>
     </div>
   );
